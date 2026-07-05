@@ -117,7 +117,7 @@ apiClient.interceptors.response.use(
         processQueue(null, newToken)
         return apiClient(originalRequest)
       } catch (refreshError) {
-        const appErr = buildAppError(refreshError as AxiosError)
+        const appErr = buildAppError(refreshError as AxiosError<{ message?: string; errors?: unknown[] }>)
         processQueue(appErr, null)
         localStorage.removeItem(ACCESS_TOKEN_KEY)
         localStorage.removeItem(REFRESH_TOKEN_KEY)

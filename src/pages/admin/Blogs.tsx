@@ -22,8 +22,7 @@ import {
   unpublishBlog,
 } from '@/api/admin.api'
 import { formatDate } from '@/lib/utils'
-import type { Blog } from '@/types'
-import { BlogStatus } from '@/types'
+import type { Blog, BlogStatus } from '@/types'
 
 // ─── Zod Schema ────────────────────────────────────────────────────────────────
 
@@ -32,7 +31,7 @@ const blogSchema = z.object({
   excerpt: z.string().optional(),
   content: z.string().min(10, 'Content must be at least 10 characters'),
   thumbnail: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
-  status: z.nativeEnum(BlogStatus),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
 })
 
 type BlogFormValues = z.infer<typeof blogSchema>

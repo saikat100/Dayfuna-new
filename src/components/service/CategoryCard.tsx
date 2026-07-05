@@ -15,6 +15,7 @@ import type { LucideIcon } from 'lucide-react'
 
 interface CategoryCardProps {
   category: {
+    id?: number
     name: string
     slug: string
     icon?: string
@@ -120,7 +121,7 @@ export function CategoryCard({ category, onClick }: CategoryCardProps) {
 
   return (
     <Link
-      to={`/services?categoryId=${category.slug}`}
+      to={category.id ? `/services?categoryId=${category.id}` : '/services'}
       onClick={onClick}
       className="block group"
     >

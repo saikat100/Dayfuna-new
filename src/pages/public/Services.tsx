@@ -115,6 +115,14 @@ function Pagination({
 
 // ─── Sort Options ─────────────────────────────────────────────────────────────
 
+// Maps the UI's combined sort choice to the API's separate sortBy/sortOrder params.
+const SORT_API_MAP: Record<string, { sortBy?: string; sortOrder?: string }> = {
+  latest: {},
+  price_asc: { sortBy: 'price', sortOrder: 'asc' },
+  price_desc: { sortBy: 'price', sortOrder: 'desc' },
+  rating: { sortBy: 'rating', sortOrder: 'desc' },
+}
+
 const SORT_OPTIONS = [
   { value: 'latest', label: 'Latest' },
   { value: 'price_asc', label: 'Price: Low to High' },
@@ -176,7 +184,7 @@ export default function Services() {
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     rating: filters.rating,
-    sortBy: filters.sortBy,
+    ...(SORT_API_MAP[filters.sortBy ?? 'latest'] ?? {}),
   }
 
   const fetchServices = useCallback(

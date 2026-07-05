@@ -35,7 +35,7 @@ export function useApi<T = unknown>(
       setState(s => ({ ...s, loading: false, error: msg }))
       return null
     }
-  }, [])
+  }, [apiFn])
 
   useEffect(() => {
     if (options.immediate !== false) execute()

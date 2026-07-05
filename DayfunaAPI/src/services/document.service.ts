@@ -1,47 +1,5 @@
-import axios from 'axios'
-import FormData from 'form-data'
 import { prisma } from '../config/database'
-import { config } from '../config/env'
-import { logger } from '../utils/logger.util'
-
-// ─── ImageBB Upload Helper ─────────────────────────────────────────────────────
-
-/**
- * Upload a file buffer to ImageBB and return the hosted URL.
- * Falls back to a deterministic placeholder URL when the API key is absent
- * (development / test environments).
- */
-async function uploadToImageBB(
-  buffer: Buffer,
-  originalName: string,
-): Promise<string> {
-  const apiKey = config.imagebb.apiKey
-
-  // Placeholder path for environments without a real API key
-  if (!apiKey) {
-    logger.warn('IMAGEBB_API_KEY not configured – using placeholder document URL')
-    const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, '_')
-    return `https://placeholder.dayfuna.com/documents/${Date.now()}-${safeName}`
-  }
-
-  const form = new FormData()
-  form.append('image', buffer.toString('base64'))
-  form.append('name', originalName)
-
-  const response = await axios.post<{
-    success: boolean
-    data: { url: string; display_url: string }
-  }>(`https://api.imgbb.com/1/upload?key=${apiKey}`, form, {
-    headers: form.getHeaders(),
-    timeout: 15_000,
-  })
-
-  if (!response.data.success) {
-    throw new Error('ImageBB upload failed')
-  }
-
-  return response.data.data.url
-}
+import { uploadToImageBB } from '../utils/upload.util'
 
 // ─── Document Service ──────────────────────────────────────────────────────────
 

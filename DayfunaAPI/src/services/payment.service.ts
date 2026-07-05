@@ -79,7 +79,7 @@ export class PaymentService {
         method: data.method,
         status: isPaid ? PaymentStatus.COMPLETED : PaymentStatus.PENDING,
         transactionId: data.transactionId ?? null,
-        metadata: data.metadata ?? Prisma.JsonNull,
+        metadata: (data.metadata as Prisma.InputJsonValue) ?? Prisma.JsonNull,
         paidAt: isPaid ? new Date() : null,
       },
       include: paymentWithBooking,

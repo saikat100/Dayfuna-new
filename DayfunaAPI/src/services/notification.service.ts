@@ -30,7 +30,7 @@ export class NotificationService {
         type,
         title,
         message,
-        data: data ?? Prisma.JsonNull,
+        data: (data as Prisma.InputJsonValue) ?? Prisma.JsonNull,
       },
     })
 

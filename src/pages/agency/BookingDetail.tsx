@@ -112,6 +112,7 @@ function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   const map: Record<PaymentStatus, { variant: any; label: string }> = {
     PENDING: { variant: 'warning', label: 'Pending' },
     PAID: { variant: 'success', label: 'Paid' },
+    COMPLETED: { variant: 'success', label: 'Completed' },
     FAILED: { variant: 'danger', label: 'Failed' },
     REFUNDED: { variant: 'info', label: 'Refunded' },
     PARTIALLY_REFUNDED: { variant: 'secondary', label: 'Partial Refund' },
@@ -168,12 +169,10 @@ export default function AgencyBookingDetail() {
   const [actionTarget, setActionTarget] = useState<StatusAction | null>(null)
   const [actioning, setActioning] = useState(false)
 
-  const { data: response, loading, execute: refetch } = useApi<{ data: Booking }>(
+  const { data: booking, loading, execute: refetch } = useApi<Booking>(
     () => getBookingById(Number(id)),
     { immediate: true, deps: [id] }
   )
-
-  const booking: Booking | undefined = (response as any)?.data ?? (response as any)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]

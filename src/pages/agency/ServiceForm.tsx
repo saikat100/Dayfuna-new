@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
 import { getServiceBySlug, createService, updateService } from '@/api/service.api'
 import { getCategories } from '@/api/category.api'
-import type { ServiceCategory } from '@/types'
+import type { Service, ServiceCategory } from '@/types'
 import { PriceType } from '@/types'
 import { cn } from '@/lib/utils'
 import apiClient from '@/api/client'
@@ -42,7 +42,7 @@ interface SelectProps {
   error?: string
   value: string
   onChange: (v: string) => void
-  options: { label: string; value: string }[]
+  options: readonly { label: string; value: string }[]
   placeholder?: string
   disabled?: boolean
 }
@@ -229,7 +229,13 @@ const PRICE_TYPE_OPTIONS = [
   { label: 'Starting From', value: 'STARTING_FROM' },
   { label: 'Per Person', value: 'PER_PERSON' },
   { label: 'Negotiable', value: 'NEGOTIABLE' },
-]
+] as const
+
+type PriceTypeOptionValue = (typeof PRICE_TYPE_OPTIONS)[number]['value']
+
+function normalizePriceType(priceType?: PriceType | null): PriceTypeOptionValue {
+  return PRICE_TYPE_OPTIONS.find((option) => option.value === priceType)?.value ?? PRICE_TYPE_OPTIONS[0].value
+}
 
 export default function ServiceForm() {
   const { id } = useParams<{ id: string }>()
@@ -241,18 +247,17 @@ export default function ServiceForm() {
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   // Categories
-  const { data: categoriesResp, loading: catsLoading } = useApi<{ data: ServiceCategory[] }>(
+  const { data: categoriesResp, loading: catsLoading } = useApi<ServiceCategory[]>(
     () => getCategories(),
     { immediate: true }
   )
-  const categories: ServiceCategory[] = (categoriesResp as any)?.data ?? []
+  const categories: ServiceCategory[] = categoriesResp ?? []
 
   // Existing service (edit mode)
-  const { data: existingResp, loading: serviceLoading } = useApi<{ data: any }>(
+  const { data: existingService, loading: serviceLoading } = useApi<Service | null>(
     () => (isEdit ? getServiceBySlug(id!) : Promise.resolve(null)),
     { immediate: isEdit, deps: [id] }
   )
-  const existingService = isEdit ? ((existingResp as any)?.data ?? (existingResp as any)) : null
 
   const {
     register,
@@ -288,7 +293,7 @@ export default function ServiceForm() {
         categoryId: String(existingService.categoryId ?? ''),
         description: existingService.description ?? '',
         price: existingService.price ?? 0,
-        priceType: existingService.priceType ?? 'FIXED',
+        priceType: normalizePriceType(existingService.priceType),
         currency: existingService.currency ?? 'USD',
         duration: existingService.duration ?? null,
         durationUnit: existingService.durationUnit ?? '',

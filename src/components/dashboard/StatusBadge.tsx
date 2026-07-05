@@ -8,6 +8,7 @@ const statusConfig: Record<BookingStatus, { variant: string; label: string }> = 
   COMPLETED: { variant: 'success', label: 'Completed' },
   CANCELLED: { variant: 'danger', label: 'Cancelled' },
   REJECTED: { variant: 'secondary', label: 'Rejected' },
+  REFUNDED: { variant: 'info', label: 'Refunded' },
 }
 
 export function StatusBadge({ status }: { status: BookingStatus }) {

@@ -10,7 +10,7 @@ export function useBooking() {
     setLoading(true); setError(null)
     try {
       const res = await apiCreate(data)
-      return res.data ?? null
+      return res ?? null
     } catch (e: any) {
       setError(e?.response?.data?.message || 'Failed to create booking')
       return null

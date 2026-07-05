@@ -21,8 +21,7 @@ import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { updateAgencyProfile } from '@/api/agency.api'
-import { getAgencyBySlug } from '@/api/agency.api'
+import { updateAgency } from '@/api/agency.api'
 import type { Agency } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
 import apiClient from '@/api/client'
@@ -191,10 +190,11 @@ export default function AgencyProfile() {
     const errs: typeof errors = {}
     if (!name.trim()) errs.name = 'Agency name is required'
     if (Object.keys(errs).length) { setErrors(errs); return }
+    if (!agency) return
     setErrors({})
     setSaving(true)
     try {
-      await updateAgencyProfile({
+      await updateAgency(agency.id, {
         name: name.trim(),
         description: description.trim() || undefined,
         address: address.trim() || undefined,
@@ -323,7 +323,7 @@ export default function AgencyProfile() {
               fallbackIcon={Building2}
               onChange={(url) => {
                 setLogoUrl(url)
-                updateAgencyProfile({ logo: url }).catch(() => {})
+                if (agency) updateAgency(agency.id, { logo: url }).catch(() => {})
               }}
               shape="circle"
               uploadEndpoint="/agencies/logo"
@@ -336,7 +336,7 @@ export default function AgencyProfile() {
                 fallbackIcon={Camera}
                 onChange={(url) => {
                   setCoverUrl(url)
-                  updateAgencyProfile({ coverImage: url }).catch(() => {})
+                  if (agency) updateAgency(agency.id, { coverImage: url }).catch(() => {})
                 }}
                 shape="rect"
                 uploadEndpoint="/agencies/cover"

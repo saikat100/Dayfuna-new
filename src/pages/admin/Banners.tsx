@@ -40,7 +40,8 @@ const bannerSchema = z.object({
   sortOrder: z.coerce.number().int().min(0, 'Sort order must be 0 or greater'),
 })
 
-type BannerFormValues = z.infer<typeof bannerSchema>
+type BannerFormInput = z.input<typeof bannerSchema>
+type BannerFormValues = z.output<typeof bannerSchema>
 
 // ─── Position Badge ────────────────────────────────────────────────────────────
 
@@ -106,7 +107,7 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<BannerFormValues>({
+  } = useForm<BannerFormInput, any, BannerFormValues>({
     resolver: zodResolver(bannerSchema),
     defaultValues: {
       title: '',

@@ -10,6 +10,7 @@ export interface ServiceQueryParams {
   maxPrice?: string
   rating?: string
   sortBy?: string
+  sortOrder?: string
   featured?: boolean
 }
 
@@ -19,19 +20,22 @@ export interface PaginatedServices {
 }
 
 export const getServices = async (params: ServiceQueryParams = {}): Promise<PaginatedServices> => {
-  const res = await apiClient.get('/services', { params })
-  return res.data?.data ?? { data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } }
+  const res = await apiClient.get<PaginatedServices>('/services', { params })
+  return {
+    data: res.data?.data ?? [],
+    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
+  }
 }
 
 export const getFeaturedServices = async (limit = 6): Promise<Service[]> => {
-  const res = await apiClient.get('/services', { params: { featured: true, limit } })
+  const res = await apiClient.get('/services/featured', { params: { limit } })
   const d = res.data?.data
   return d?.data ?? d ?? []
 }
 
 export const getServiceBySlug = async (slug: string): Promise<Service> => {
-  const res = await apiClient.get(`/services/${slug}`)
-  return res.data?.data
+  const res = await apiClient.get<{ data: Service }>(`/services/slug/${slug}`)
+  return res.data.data
 }
 
 export const createService = async (data: Partial<Service>): Promise<Service> => {

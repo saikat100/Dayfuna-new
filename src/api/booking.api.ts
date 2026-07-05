@@ -15,8 +15,11 @@ export interface PaginatedBookings {
 }
 
 export const getBookings = async (params: BookingQueryParams = {}): Promise<PaginatedBookings> => {
-  const res = await apiClient.get('/bookings', { params })
-  return res.data?.data ?? { data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } }
+  const res = await apiClient.get<PaginatedBookings>('/bookings', { params })
+  return {
+    data: res.data?.data ?? [],
+    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
+  }
 }
 
 export const getBookingById = async (id: number): Promise<Booking> => {

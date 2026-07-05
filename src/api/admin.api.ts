@@ -35,7 +35,9 @@ export interface AdminDashboardData {
 }
 
 export const getAdminDashboard = () =>
-  apiClient.get<ApiResponse<AdminDashboardData>>('/admin/dashboard')
+  apiClient
+    .get<ApiResponse<AdminDashboardData>>('/admin/dashboard')
+    .then((r) => r.data.data!)
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 
@@ -46,10 +48,12 @@ export interface AdminUsersParams extends PaginationParams {
 }
 
 export const getAdminUsers = (params: AdminUsersParams = {}) =>
-  apiClient.get<PaginatedResponse<User>>('/admin/users', { params })
+  apiClient.get<PaginatedResponse<User>>('/admin/users', { params }).then((r) => r.data)
 
 export const updateUserStatus = (userId: number, isActive: boolean) =>
-  apiClient.patch<ApiResponse<User>>(`/admin/users/${userId}/status`, { isActive })
+  apiClient
+    .patch<ApiResponse<User>>(`/admin/users/${userId}/status`, { isActive })
+    .then((r) => r.data.data!)
 
 // ─── Agencies ─────────────────────────────────────────────────────────────────
 
@@ -59,13 +63,13 @@ export interface AdminAgenciesParams extends PaginationParams {
 }
 
 export const getAdminAgencies = (params: AdminAgenciesParams = {}) =>
-  apiClient.get<PaginatedResponse<Agency>>('/admin/agencies', { params })
+  apiClient.get<PaginatedResponse<Agency>>('/admin/agencies', { params }).then((r) => r.data)
 
 export const verifyAgency = (agencyId: number) =>
-  apiClient.patch<ApiResponse<Agency>>(`/admin/agencies/${agencyId}/verify`)
+  apiClient.patch<ApiResponse<Agency>>(`/admin/agencies/${agencyId}/verify`).then((r) => r.data.data!)
 
 export const unverifyAgency = (agencyId: number) =>
-  apiClient.patch<ApiResponse<Agency>>(`/admin/agencies/${agencyId}/unverify`)
+  apiClient.patch<ApiResponse<Agency>>(`/admin/agencies/${agencyId}/unverify`).then((r) => r.data.data!)
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
 
@@ -76,7 +80,7 @@ export interface AdminBookingsParams extends PaginationParams {
 }
 
 export const getAdminBookings = (params: AdminBookingsParams = {}) =>
-  apiClient.get<PaginatedResponse<Booking>>('/admin/bookings', { params })
+  apiClient.get<PaginatedResponse<Booking>>('/admin/bookings', { params }).then((r) => r.data)
 
 // ─── Services ─────────────────────────────────────────────────────────────────
 
@@ -86,13 +90,17 @@ export interface AdminServicesParams extends PaginationParams {
 }
 
 export const getAdminServices = (params: AdminServicesParams = {}) =>
-  apiClient.get<PaginatedResponse<Service>>('/admin/services', { params })
+  apiClient.get<PaginatedResponse<Service>>('/admin/services', { params }).then((r) => r.data)
 
 export const toggleFeatured = (serviceId: number, isFeatured: boolean) =>
-  apiClient.patch<ApiResponse<Service>>(`/admin/services/${serviceId}/featured`, { isFeatured })
+  apiClient
+    .patch<ApiResponse<Service>>(`/admin/services/${serviceId}/featured`, { isFeatured })
+    .then((r) => r.data.data!)
 
 export const toggleServiceActive = (serviceId: number, isActive: boolean) =>
-  apiClient.patch<ApiResponse<Service>>(`/admin/services/${serviceId}/active`, { isActive })
+  apiClient
+    .patch<ApiResponse<Service>>(`/admin/services/${serviceId}/active`, { isActive })
+    .then((r) => r.data.data!)
 
 // ─── Blogs ────────────────────────────────────────────────────────────────────
 
@@ -109,22 +117,22 @@ export type BlogCreatePayload = {
 }
 
 export const getAdminBlogs = (params: AdminBlogsParams = {}) =>
-  apiClient.get<PaginatedResponse<Blog>>('/admin/blogs', { params })
+  apiClient.get<PaginatedResponse<Blog>>('/admin/blogs', { params }).then((r) => r.data)
 
 export const createBlog = (data: BlogCreatePayload) =>
-  apiClient.post<ApiResponse<Blog>>('/admin/blogs', data)
+  apiClient.post<ApiResponse<Blog>>('/admin/blogs', data).then((r) => r.data.data!)
 
 export const updateBlog = (blogId: number, data: Partial<BlogCreatePayload>) =>
-  apiClient.put<ApiResponse<Blog>>(`/admin/blogs/${blogId}`, data)
+  apiClient.put<ApiResponse<Blog>>(`/admin/blogs/${blogId}`, data).then((r) => r.data.data!)
 
 export const deleteBlog = (blogId: number) =>
-  apiClient.delete<ApiResponse<void>>(`/admin/blogs/${blogId}`)
+  apiClient.delete<ApiResponse<void>>(`/admin/blogs/${blogId}`).then((r) => r.data.data!)
 
 export const publishBlog = (blogId: number) =>
-  apiClient.patch<ApiResponse<Blog>>(`/admin/blogs/${blogId}/publish`)
+  apiClient.patch<ApiResponse<Blog>>(`/admin/blogs/${blogId}/publish`).then((r) => r.data.data!)
 
 export const unpublishBlog = (blogId: number) =>
-  apiClient.patch<ApiResponse<Blog>>(`/admin/blogs/${blogId}/unpublish`)
+  apiClient.patch<ApiResponse<Blog>>(`/admin/blogs/${blogId}/unpublish`).then((r) => r.data.data!)
 
 // ─── Banners ──────────────────────────────────────────────────────────────────
 
@@ -139,16 +147,18 @@ export type BannerPayload = {
 }
 
 export const getAdminBanners = () =>
-  apiClient.get<ApiResponse<Banner[]>>('/admin/banners')
+  apiClient.get<ApiResponse<Banner[]>>('/admin/banners').then((r) => r.data.data ?? [])
 
 export const createBanner = (data: BannerPayload) =>
-  apiClient.post<ApiResponse<Banner>>('/admin/banners', data)
+  apiClient.post<ApiResponse<Banner>>('/admin/banners', data).then((r) => r.data.data!)
 
 export const updateBanner = (bannerId: number, data: Partial<BannerPayload>) =>
-  apiClient.put<ApiResponse<Banner>>(`/admin/banners/${bannerId}`, data)
+  apiClient.put<ApiResponse<Banner>>(`/admin/banners/${bannerId}`, data).then((r) => r.data.data!)
 
 export const deleteBanner = (bannerId: number) =>
-  apiClient.delete<ApiResponse<void>>(`/admin/banners/${bannerId}`)
+  apiClient.delete<ApiResponse<void>>(`/admin/banners/${bannerId}`).then((r) => r.data.data!)
 
 export const toggleBannerActive = (bannerId: number, isActive: boolean) =>
-  apiClient.patch<ApiResponse<Banner>>(`/admin/banners/${bannerId}/active`, { isActive })
+  apiClient
+    .patch<ApiResponse<Banner>>(`/admin/banners/${bannerId}/active`, { isActive })
+    .then((r) => r.data.data!)

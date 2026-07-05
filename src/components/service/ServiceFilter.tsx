@@ -64,9 +64,9 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
               <input
                 type="radio"
                 name="category"
-                value={cat.slug}
-                checked={filters.categoryId === cat.slug}
-                onChange={() => handleChange('categoryId', cat.slug)}
+                value={cat.id}
+                checked={filters.categoryId === String(cat.id)}
+                onChange={() => handleChange('categoryId', String(cat.id))}
                 className="w-4 h-4 accent-indigo-600"
               />
               <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors flex-1 truncate">

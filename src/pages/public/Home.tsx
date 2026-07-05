@@ -306,9 +306,9 @@ export default function Home() {
                 className="flex-shrink-0 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-52 cursor-pointer"
               >
                 <option value="">All Categories</option>
-                {CATEGORY_OPTIONS.map((cat) => (
-                  <option key={cat} value={cat.toLowerCase().replace(/ /g, '-')}>
-                    {cat}
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
                   </option>
                 ))}
               </select>

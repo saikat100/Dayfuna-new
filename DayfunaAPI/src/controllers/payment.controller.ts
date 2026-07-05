@@ -1,5 +1,5 @@
 import { RequestHandler } from 'express'
-import { PaymentMethod, PaymentStatus } from '../types'
+import { PaymentMethod, PaymentStatus } from '@prisma/client'
 import { paymentService } from '../services/payment.service'
 import { ApiResponse } from '../utils/response.util'
 import { logger } from '../utils/logger.util'

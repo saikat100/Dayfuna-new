@@ -3,10 +3,10 @@ import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, Building2, X } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { useDebounce } from '@/hooks/useDebounce'
-import { getAgencies } from '@/api/agency.api'
+import { getAgencies, type PaginatedAgencies } from '@/api/agency.api'
 import { AgencyCard } from '@/components/agency/AgencyCard'
 import { Button } from '@/components/ui/Button'
-import type { Agency, PaginatedResponse } from '@/types'
+import type { Agency } from '@/types'
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
@@ -132,13 +132,13 @@ export default function Agencies() {
     [page, debouncedSearch, cityFilter, verifiedOnly]
   )
 
-  const { data: agenciesData, loading } = useApi<PaginatedResponse<Agency>>(
+  const { data: agenciesData, loading } = useApi<PaginatedAgencies>(
     fetchAgencies,
     { immediate: true, deps: [page, debouncedSearch, cityFilter, verifiedOnly] }
   )
 
-  const agencies: Agency[] = (agenciesData as any)?.data ?? []
-  const meta = (agenciesData as any)?.meta ?? { total: 0, page: 1, limit: 12, totalPages: 1 }
+  const agencies: Agency[] = agenciesData?.data ?? []
+  const meta = agenciesData?.meta ?? { total: 0, page: 1, limit: 12, totalPages: 1 }
 
   const hasFilters = !!(debouncedSearch || cityFilter || verifiedOnly)
 

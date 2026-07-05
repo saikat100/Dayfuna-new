@@ -63,7 +63,7 @@ export const getAgencyBySlug: RequestHandler = async (req, res, next): Promise<v
  */
 export const updateAgency: RequestHandler = async (req, res, next): Promise<void> => {
   try {
-    const agencyId = parseInt(req.params.id, 10)
+    const agencyId = parseInt(String(req.params.id), 10)
 
     if (isNaN(agencyId)) {
       ApiResponse.error(res, 'Invalid agency ID', 400)
@@ -146,7 +146,7 @@ export const getAgencyBookings: RequestHandler = async (req, res, next): Promise
  */
 export const verifyAgency: RequestHandler = async (req, res, next): Promise<void> => {
   try {
-    const agencyId = parseInt(req.params.id, 10)
+    const agencyId = parseInt(String(req.params.id), 10)
 
     if (isNaN(agencyId)) {
       ApiResponse.error(res, 'Invalid agency ID', 400)

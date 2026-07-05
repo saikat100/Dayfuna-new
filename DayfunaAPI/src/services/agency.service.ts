@@ -29,7 +29,7 @@ export class AgencyService {
     const { page, limit, skip } = getPaginationParams(params as Record<string, unknown>)
     const { search, isVerified, city } = params
 
-    const where: Parameters<typeof prisma.agency.findMany>[0]['where'] = {
+    const where: NonNullable<Parameters<typeof prisma.agency.findMany>[0]>['where'] = {
       isActive: true,
       deletedAt: null,
       ...(isVerified !== undefined && { isVerified }),
@@ -265,7 +265,7 @@ export class AgencyService {
     const { page, limit, skip } = getPaginationParams(params as Record<string, unknown>)
     const { status } = params
 
-    const where: Parameters<typeof prisma.booking.findMany>[0]['where'] = {
+    const where: NonNullable<Parameters<typeof prisma.booking.findMany>[0]>['where'] = {
       agencyId,
       ...(status && { status }),
     }

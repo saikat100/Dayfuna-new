@@ -5,8 +5,3 @@ export const getCategories = async (): Promise<ServiceCategory[]> => {
   const res = await apiClient.get('/categories')
   return res.data?.data ?? res.data ?? []
 }
-
-export const getCategoryBySlug = async (slug: string): Promise<ServiceCategory> => {
-  const res = await apiClient.get(`/categories/${slug}`)
-  return res.data?.data
-}

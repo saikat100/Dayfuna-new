@@ -14,6 +14,7 @@ import chatRoutes from './chat.routes'
 import documentRoutes from './document.routes'
 import blogRoutes from './blog.routes'
 import bannerRoutes from './banner.routes'
+import uploadRoutes from './upload.routes'
 
 const router = Router()
 
@@ -31,5 +32,6 @@ router.use('/chats', chatRoutes)
 router.use('/documents', documentRoutes)
 router.use('/blogs', blogRoutes)
 router.use('/banners', bannerRoutes)
+router.use('/uploads', uploadRoutes)
 
 export default router

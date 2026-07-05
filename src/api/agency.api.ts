@@ -22,10 +22,11 @@ export interface PaginatedBookings {
 }
 
 export const getAgencies = async (params: AgencyQueryParams = {}): Promise<PaginatedAgencies> => {
-  const res = await apiClient.get('/agencies', { params })
-  const d = res.data?.data
-  if (Array.isArray(d)) return { data: d, meta: { total: d.length, page: 1, limit: 10, totalPages: 1 } }
-  return d ?? { data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } }
+  const res = await apiClient.get<PaginatedAgencies>('/agencies', { params })
+  return {
+    data: res.data?.data ?? [],
+    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
+  }
 }
 
 export const getAgencyBySlug = async (slug: string): Promise<Agency> => {
@@ -39,8 +40,11 @@ export const getAgencyDashboard = async (): Promise<any> => {
 }
 
 export const getAgencyBookings = async (params: { page?: number; limit?: number; status?: string } = {}): Promise<PaginatedBookings> => {
-  const res = await apiClient.get('/agencies/bookings', { params })
-  return res.data?.data ?? { data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } }
+  const res = await apiClient.get<PaginatedBookings>('/agencies/bookings', { params })
+  return {
+    data: res.data?.data ?? [],
+    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
+  }
 }
 
 export const updateAgency = async (id: number, data: Partial<Agency>): Promise<Agency> => {

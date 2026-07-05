@@ -42,6 +42,8 @@ function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md
 
 const PRICE_TYPE_LABEL: Record<PriceType, string> = {
   ['FIXED']: 'Fixed price',
+  ['HOURLY']: 'Per hour',
+  ['CUSTOM']: 'Custom quote',
   ['STARTING_FROM']: 'Starting from',
   ['PER_PERSON']: 'Per person',
   ['NEGOTIABLE']: 'Negotiable',
@@ -143,7 +145,7 @@ export default function ServiceDetail() {
     { immediate: true, deps: [slug] }
   )
 
-  const service = (data as any)?.data ?? data as Service | null
+  const service = data
 
   const handleBook = async () => {
     if (!isAuthenticated) {
@@ -192,7 +194,7 @@ export default function ServiceDetail() {
               <>
                 <ChevronRight className="w-4 h-4" />
                 <Link
-                  to={`/services?categoryId=${service.category.slug}`}
+                  to={`/services?categoryId=${service.category.id}`}
                   className="hover:text-indigo-600 transition-colors"
                 >
                   {service.category.name}
