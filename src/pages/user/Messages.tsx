@@ -1,72 +1,33 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { Send, MessageSquare, Building2 } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
+import { useAuth } from '@/context/AuthContext'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
 import { getBookings } from '@/api/booking.api'
-import type { Booking } from '@/types'
+import { getMyChats, getOrCreateChat, getChatMessages, sendChatMessage, markChatRead } from '@/api/chat.api'
+import type { Booking, Chat, ChatMessage } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
-import apiClient from '@/api/client'
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface ChatMessage {
-  id: number
-  senderId: number
-  content: string
-  createdAt: string
-}
-
-interface ChatThread {
-  booking: Booking
-  messages: ChatMessage[]
-  unreadCount: number
-  lastMessage?: ChatMessage
-}
-
-// ─── Mock chat fetcher — replace with real API when available ─────────────────
-
-async function fetchChatMessages(bookingId: number): Promise<ChatMessage[]> {
-  try {
-    const res = await apiClient.get<{ data: ChatMessage[] }>(`/bookings/${bookingId}/messages`)
-    return res.data?.data ?? []
-  } catch {
-    return []
-  }
-}
-
-async function sendChatMessage(
-  bookingId: number,
-  content: string
-): Promise<ChatMessage | null> {
-  try {
-    const res = await apiClient.post<{ data: ChatMessage }>(`/bookings/${bookingId}/messages`, {
-      content,
-    })
-    return res.data?.data ?? null
-  } catch {
-    return null
-  }
-}
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function ChatListItem({
-  thread,
+function ConversationListItem({
+  booking,
+  chat,
   isActive,
   onSelect,
   currentUserId,
 }: {
-  thread: ChatThread
+  booking: Booking
+  chat?: Chat
   isActive: boolean
   onSelect: () => void
   currentUserId: number
 }) {
-  const { booking, lastMessage, unreadCount } = thread
   const agencyName = booking.agency?.name ?? 'Agency'
   const agencyLogo = booking.agency?.logo
+  const lastMessage = chat?.lastMessage
 
   return (
     <button
@@ -107,19 +68,12 @@ function ChatListItem({
             )}
           </div>
           <p className="text-xs text-slate-500 truncate mt-0.5">{agencyName}</p>
-          {lastMessage && (
-            <p className="text-xs text-slate-400 truncate mt-0.5">
-              {lastMessage.senderId === currentUserId ? 'You: ' : ''}
-              {lastMessage.content}
-            </p>
-          )}
+          <p className="text-xs text-slate-400 truncate mt-0.5">
+            {lastMessage
+              ? `${lastMessage.senderId === currentUserId ? 'You: ' : ''}${lastMessage.content ?? ''}`
+              : 'No messages yet'}
+          </p>
         </div>
-
-        {unreadCount > 0 && (
-          <Badge variant="indigo" className="flex-shrink-0 mt-0.5">
-            {unreadCount}
-          </Badge>
-        )}
       </div>
     </button>
   )
@@ -162,82 +116,84 @@ function MessageBubble({
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function Messages() {
+  const { user } = useAuth()
+  const currentUserId = user?.id ?? 0
+
   const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null)
   const [messageText, setMessageText] = useState('')
   const [sendingMessage, setSendingMessage] = useState(false)
   const [chatMessages, setChatMessages] = useState<Record<number, ChatMessage[]>>({})
   const [loadingMessages, setLoadingMessages] = useState(false)
+  // Maps bookingId -> resolved chatId, once known (from the chats list or lazily created)
+  const [resolvedChatIds, setResolvedChatIds] = useState<Record<number, number>>({})
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const { data: bookingsResp, loading: bookingsLoading } = useApi<{ data: Booking[] }>(
-    () => getBookings({ limit: 50 }),
+    () => getBookings({ limit: 100 }),
     { immediate: true }
   )
-
-  const bookings: Booking[] = bookingsResp?.data ?? []
-
-  // Derive current user id from first booking (fallback 0)
-  const currentUserId = bookings[0]?.userId ?? 0
-
-  // Build threads from bookings
-  const threads: ChatThread[] = bookings.map((b) => {
-    const messages = chatMessages[b.id] ?? []
-    const lastMessage = messages[messages.length - 1]
-    return {
-      booking: b,
-      messages,
-      unreadCount: 0, // real unread would come from API
-      lastMessage,
-    }
+  const { data: chatsData, loading: chatsLoading } = useApi<Chat[]>(getMyChats, {
+    immediate: true,
   })
 
-  const selectedThread = threads.find((t) => t.booking.id === selectedBookingId) ?? null
+  const bookings: Booking[] = bookingsResp?.data ?? []
+  const chats: Chat[] = chatsData ?? []
+  const chatByBookingId = useMemo(() => {
+    const map: Record<number, Chat> = {}
+    for (const c of chats) map[c.bookingId] = c
+    return map
+  }, [chats])
 
-  // Load messages when booking selected
-  const loadMessages = useCallback(async (bookingId: number) => {
-    if (chatMessages[bookingId]) return
+  const selectedBooking = bookings.find((b) => b.id === selectedBookingId) ?? null
+  const selectedChatId = selectedBookingId !== null ? resolvedChatIds[selectedBookingId] : undefined
+
+  const loadMessages = useCallback(async (chatId: number) => {
     setLoadingMessages(true)
-    const msgs = await fetchChatMessages(bookingId)
-    setChatMessages((prev) => ({ ...prev, [bookingId]: msgs }))
+    const result = await getChatMessages(chatId, { limit: 100 })
+    // Backend returns newest-first; display oldest-to-newest.
+    setChatMessages((prev) => ({ ...prev, [chatId]: [...result.data].reverse() }))
     setLoadingMessages(false)
-  }, [chatMessages])
+    markChatRead(chatId).catch(() => null)
+  }, [])
 
-  useEffect(() => {
-    if (selectedBookingId !== null) {
-      loadMessages(selectedBookingId)
-    }
-  }, [selectedBookingId])
+  const handleSelectBooking = useCallback(
+    async (bookingId: number) => {
+      setSelectedBookingId(bookingId)
+      const existingChatId = resolvedChatIds[bookingId] ?? chatByBookingId[bookingId]?.id
+      if (existingChatId) {
+        setResolvedChatIds((prev) => ({ ...prev, [bookingId]: existingChatId }))
+        loadMessages(existingChatId)
+        return
+      }
+      // No chat exists yet for this booking — create it on demand.
+      setLoadingMessages(true)
+      const chat = await getOrCreateChat(bookingId)
+      setResolvedChatIds((prev) => ({ ...prev, [bookingId]: chat.id }))
+      loadMessages(chat.id)
+    },
+    [resolvedChatIds, chatByBookingId, loadMessages]
+  )
 
   // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [selectedThread?.messages.length])
+  }, [selectedChatId, chatMessages[selectedChatId ?? -1]?.length])
 
   const handleSend = async () => {
-    if (!messageText.trim() || selectedBookingId === null) return
+    const content = messageText.trim()
+    if (!content || !selectedChatId) return
     setSendingMessage(true)
-    const optimistic: ChatMessage = {
-      id: Date.now(),
-      senderId: currentUserId,
-      content: messageText.trim(),
-      createdAt: new Date().toISOString(),
-    }
-    setChatMessages((prev) => ({
-      ...prev,
-      [selectedBookingId]: [...(prev[selectedBookingId] ?? []), optimistic],
-    }))
     setMessageText('')
-    const sent = await sendChatMessage(selectedBookingId, optimistic.content)
-    if (sent) {
+    try {
+      const sent = await sendChatMessage(selectedChatId, content)
       setChatMessages((prev) => ({
         ...prev,
-        [selectedBookingId]: (prev[selectedBookingId] ?? []).map((m) =>
-          m.id === optimistic.id ? sent : m
-        ),
+        [selectedChatId]: [...(prev[selectedChatId] ?? []), sent],
       }))
+    } finally {
+      setSendingMessage(false)
     }
-    setSendingMessage(false)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -246,6 +202,8 @@ export default function Messages() {
       handleSend()
     }
   }
+
+  const loading = bookingsLoading || chatsLoading
 
   return (
     <div className="space-y-0">
@@ -256,7 +214,7 @@ export default function Messages() {
 
       {/* Two-panel layout */}
       <div className="flex rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden" style={{ height: 'calc(100vh - 240px)', minHeight: 480 }}>
-        {/* Left panel — chat list */}
+        {/* Left panel — conversation list */}
         <div className="w-80 flex-shrink-0 border-r border-slate-200 flex flex-col">
           <div className="px-4 py-3 border-b border-slate-100">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
@@ -264,7 +222,7 @@ export default function Messages() {
             </p>
           </div>
           <div className="flex-1 overflow-y-auto">
-            {bookingsLoading ? (
+            {loading ? (
               <div className="p-4 space-y-3 animate-pulse">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="flex gap-3">
@@ -276,18 +234,19 @@ export default function Messages() {
                   </div>
                 ))}
               </div>
-            ) : threads.length === 0 ? (
+            ) : bookings.length === 0 ? (
               <div className="p-6 text-center">
                 <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs text-slate-400">No conversations yet</p>
+                <p className="text-xs text-slate-400">No bookings yet</p>
               </div>
             ) : (
-              threads.map((thread) => (
-                <ChatListItem
-                  key={thread.booking.id}
-                  thread={thread}
-                  isActive={selectedBookingId === thread.booking.id}
-                  onSelect={() => setSelectedBookingId(thread.booking.id)}
+              bookings.map((booking) => (
+                <ConversationListItem
+                  key={booking.id}
+                  booking={booking}
+                  chat={chatByBookingId[booking.id]}
+                  isActive={selectedBookingId === booking.id}
+                  onSelect={() => handleSelectBooking(booking.id)}
                   currentUserId={currentUserId}
                 />
               ))
@@ -297,7 +256,7 @@ export default function Messages() {
 
         {/* Right panel */}
         <div className="flex-1 flex flex-col min-w-0">
-          {selectedThread === null ? (
+          {selectedBooking === null ? (
             // Empty state
             <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center p-8">
               <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
@@ -314,10 +273,10 @@ export default function Messages() {
             <>
               {/* Header */}
               <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                {selectedThread.booking.agency?.logo ? (
+                {selectedBooking.agency?.logo ? (
                   <img
-                    src={selectedThread.booking.agency.logo}
-                    alt={selectedThread.booking.agency.name}
+                    src={selectedBooking.agency.logo}
+                    alt={selectedBooking.agency.name}
                     className="w-9 h-9 rounded-full object-cover border border-slate-200"
                   />
                 ) : (
@@ -327,13 +286,13 @@ export default function Messages() {
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-900 truncate">
-                    {selectedThread.booking.service?.title ?? 'Service'}
+                    {selectedBooking.service?.title ?? 'Service'}
                   </p>
                   <p className="text-xs text-slate-500 truncate">
-                    {selectedThread.booking.agency?.name}
+                    {selectedBooking.agency?.name}
                   </p>
                 </div>
-                <StatusBadge status={selectedThread.booking.status} />
+                <StatusBadge status={selectedBooking.status} />
               </div>
 
               {/* Messages area */}
@@ -342,13 +301,13 @@ export default function Messages() {
                   <div className="flex-1 flex items-center justify-center">
                     <span className="inline-block w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
                   </div>
-                ) : (chatMessages[selectedThread.booking.id] ?? []).length === 0 ? (
+                ) : !selectedChatId || (chatMessages[selectedChatId] ?? []).length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
                     <MessageSquare className="w-8 h-8 text-slate-300 mb-2" />
                     <p className="text-xs text-slate-400">No messages yet. Start the conversation!</p>
                   </div>
                 ) : (
-                  (chatMessages[selectedThread.booking.id] ?? []).map((msg) => (
+                  (chatMessages[selectedChatId] ?? []).map((msg) => (
                     <MessageBubble
                       key={msg.id}
                       message={msg}
@@ -373,7 +332,7 @@ export default function Messages() {
                 <Button
                   size="md"
                   onClick={handleSend}
-                  disabled={!messageText.trim() || sendingMessage}
+                  disabled={!messageText.trim() || sendingMessage || !selectedChatId}
                   isLoading={sendingMessage}
                   className="flex-shrink-0"
                   leftIcon={!sendingMessage ? <Send className="w-4 h-4" /> : undefined}

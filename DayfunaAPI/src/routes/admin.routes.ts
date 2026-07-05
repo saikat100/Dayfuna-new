@@ -5,6 +5,8 @@ import {
   getDashboard,
   getUsers,
   getAgencies,
+  getServices,
+  getBookings,
   updateUserStatus,
   getCommissions,
 } from '../controllers/admin.controller'
@@ -28,6 +30,20 @@ router.get('/dashboard', ...adminGuard, getDashboard)
  * Query: page, limit, search, role, isActive
  */
 router.get('/users', ...adminGuard, getUsers)
+
+/**
+ * GET /api/admin/services
+ * Paginated list of services.
+ * Query: page, limit, search, categoryId
+ */
+router.get('/services', ...adminGuard, getServices)
+
+/**
+ * GET /api/admin/bookings
+ * Paginated list of bookings.
+ * Query: page, limit, status, dateFrom, dateTo
+ */
+router.get('/bookings', ...adminGuard, getBookings)
 
 /**
  * PATCH /api/admin/users/:id/status

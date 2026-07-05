@@ -58,6 +58,46 @@ export const getAgencies: RequestHandler = async (req, res): Promise<void> => {
 }
 
 /**
+ * GET /admin/services
+ * Paginated list of all services.
+ */
+export const getServices: RequestHandler = async (req, res): Promise<void> => {
+  try {
+    const result = await AdminService.getServices(req.query as Record<string, unknown>)
+    ApiResponse.paginated(
+      res,
+      result.services,
+      result.meta.total,
+      result.meta.page,
+      result.meta.limit,
+      'Services retrieved successfully',
+    )
+  } catch (error) {
+    ApiResponse.error(res, 'Failed to retrieve services', 500, error)
+  }
+}
+
+/**
+ * GET /admin/bookings
+ * Paginated list of all bookings.
+ */
+export const getBookings: RequestHandler = async (req, res): Promise<void> => {
+  try {
+    const result = await AdminService.getBookings(req.query as Record<string, unknown>)
+    ApiResponse.paginated(
+      res,
+      result.bookings,
+      result.meta.total,
+      result.meta.page,
+      result.meta.limit,
+      'Bookings retrieved successfully',
+    )
+  } catch (error) {
+    ApiResponse.error(res, 'Failed to retrieve bookings', 500, error)
+  }
+}
+
+/**
  * PATCH /admin/users/:id/status
  * Toggle a user's active status.
  * Body: { isActive: boolean }

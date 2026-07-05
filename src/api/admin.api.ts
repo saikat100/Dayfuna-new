@@ -65,11 +65,9 @@ export interface AdminAgenciesParams extends PaginationParams {
 export const getAdminAgencies = (params: AdminAgenciesParams = {}) =>
   apiClient.get<PaginatedResponse<Agency>>('/admin/agencies', { params }).then((r) => r.data)
 
-export const verifyAgency = (agencyId: number) =>
-  apiClient.patch<ApiResponse<Agency>>(`/admin/agencies/${agencyId}/verify`).then((r) => r.data.data!)
-
-export const unverifyAgency = (agencyId: number) =>
-  apiClient.patch<ApiResponse<Agency>>(`/admin/agencies/${agencyId}/unverify`).then((r) => r.data.data!)
+// Toggles the agency's isVerified flag (single endpoint, no separate unverify route).
+export const toggleAgencyVerification = (agencyId: number) =>
+  apiClient.post<ApiResponse<Agency>>(`/agencies/${agencyId}/verify`).then((r) => r.data.data!)
 
 // ─── Bookings ─────────────────────────────────────────────────────────────────
 
@@ -94,12 +92,12 @@ export const getAdminServices = (params: AdminServicesParams = {}) =>
 
 export const toggleFeatured = (serviceId: number, isFeatured: boolean) =>
   apiClient
-    .patch<ApiResponse<Service>>(`/admin/services/${serviceId}/featured`, { isFeatured })
+    .patch<ApiResponse<Service>>(`/services/${serviceId}/featured`, { isFeatured })
     .then((r) => r.data.data!)
 
 export const toggleServiceActive = (serviceId: number, isActive: boolean) =>
   apiClient
-    .patch<ApiResponse<Service>>(`/admin/services/${serviceId}/active`, { isActive })
+    .patch<ApiResponse<Service>>(`/services/${serviceId}/active`, { isActive })
     .then((r) => r.data.data!)
 
 // ─── Blogs ────────────────────────────────────────────────────────────────────
@@ -117,22 +115,23 @@ export type BlogCreatePayload = {
 }
 
 export const getAdminBlogs = (params: AdminBlogsParams = {}) =>
-  apiClient.get<PaginatedResponse<Blog>>('/admin/blogs', { params }).then((r) => r.data)
+  apiClient.get<PaginatedResponse<Blog>>('/blogs/admin/all', { params }).then((r) => r.data)
 
 export const createBlog = (data: BlogCreatePayload) =>
-  apiClient.post<ApiResponse<Blog>>('/admin/blogs', data).then((r) => r.data.data!)
+  apiClient.post<ApiResponse<Blog>>('/blogs', data).then((r) => r.data.data!)
 
 export const updateBlog = (blogId: number, data: Partial<BlogCreatePayload>) =>
-  apiClient.put<ApiResponse<Blog>>(`/admin/blogs/${blogId}`, data).then((r) => r.data.data!)
+  apiClient.patch<ApiResponse<Blog>>(`/blogs/${blogId}`, data).then((r) => r.data.data!)
 
 export const deleteBlog = (blogId: number) =>
-  apiClient.delete<ApiResponse<void>>(`/admin/blogs/${blogId}`).then((r) => r.data.data!)
+  apiClient.delete<ApiResponse<void>>(`/blogs/${blogId}`).then((r) => r.data.data!)
 
+// No dedicated publish/unpublish routes exist — both go through the generic update endpoint.
 export const publishBlog = (blogId: number) =>
-  apiClient.patch<ApiResponse<Blog>>(`/admin/blogs/${blogId}/publish`).then((r) => r.data.data!)
+  apiClient.patch<ApiResponse<Blog>>(`/blogs/${blogId}`, { status: 'PUBLISHED' }).then((r) => r.data.data!)
 
 export const unpublishBlog = (blogId: number) =>
-  apiClient.patch<ApiResponse<Blog>>(`/admin/blogs/${blogId}/unpublish`).then((r) => r.data.data!)
+  apiClient.patch<ApiResponse<Blog>>(`/blogs/${blogId}`, { status: 'DRAFT' }).then((r) => r.data.data!)
 
 // ─── Banners ──────────────────────────────────────────────────────────────────
 
@@ -147,18 +146,19 @@ export type BannerPayload = {
 }
 
 export const getAdminBanners = () =>
-  apiClient.get<ApiResponse<Banner[]>>('/admin/banners').then((r) => r.data.data ?? [])
+  apiClient.get<ApiResponse<Banner[]>>('/banners').then((r) => r.data.data ?? [])
 
 export const createBanner = (data: BannerPayload) =>
-  apiClient.post<ApiResponse<Banner>>('/admin/banners', data).then((r) => r.data.data!)
+  apiClient.post<ApiResponse<Banner>>('/banners', data).then((r) => r.data.data!)
 
 export const updateBanner = (bannerId: number, data: Partial<BannerPayload>) =>
-  apiClient.put<ApiResponse<Banner>>(`/admin/banners/${bannerId}`, data).then((r) => r.data.data!)
+  apiClient.patch<ApiResponse<Banner>>(`/banners/${bannerId}`, data).then((r) => r.data.data!)
 
 export const deleteBanner = (bannerId: number) =>
-  apiClient.delete<ApiResponse<void>>(`/admin/banners/${bannerId}`).then((r) => r.data.data!)
+  apiClient.delete<ApiResponse<void>>(`/banners/${bannerId}`).then((r) => r.data.data!)
 
+// No dedicated toggle route — goes through the generic update endpoint.
 export const toggleBannerActive = (bannerId: number, isActive: boolean) =>
   apiClient
-    .patch<ApiResponse<Banner>>(`/admin/banners/${bannerId}/active`, { isActive })
+    .patch<ApiResponse<Banner>>(`/banners/${bannerId}`, { isActive })
     .then((r) => r.data.data!)

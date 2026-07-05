@@ -229,3 +229,30 @@ export const toggleFeaturedService: RequestHandler = async (req, res): Promise<v
     ApiResponse.error(res, 'Failed to toggle featured status', 500, error)
   }
 }
+
+/**
+ * PATCH /api/services/:id/active
+ * Admin only – toggle isActive flag on a service.
+ */
+export const toggleActiveService: RequestHandler = async (req, res): Promise<void> => {
+  try {
+    const id = parseInt(String(req.params.id), 10)
+
+    if (isNaN(id)) {
+      ApiResponse.error(res, 'Invalid service ID', 400)
+      return
+    }
+
+    const service = await serviceService.toggleActive(id)
+
+    if (!service) {
+      ApiResponse.error(res, 'Service not found', 404)
+      return
+    }
+
+    const status = service.isActive ? 'activated' : 'deactivated'
+    ApiResponse.success(res, service, `Service ${status} successfully`)
+  } catch (error) {
+    ApiResponse.error(res, 'Failed to toggle active status', 500, error)
+  }
+}

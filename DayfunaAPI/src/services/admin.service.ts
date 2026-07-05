@@ -21,8 +21,8 @@ export const AdminService = {
       revenueAgg,
       pendingVerifications,
       recentBookings,
-      bookingsByStatus,
       rawMonthlyRevenue,
+      rawUserGrowth,
     ] = await Promise.all([
       // Total registered users (non-agency role)
       prisma.user.count({ where: { deletedAt: null } }),
@@ -39,8 +39,12 @@ export const AdminService = {
         where: { status: 'COMPLETED' },
       }),
 
-      // Agencies awaiting verification
-      prisma.agency.count({ where: { isVerified: false, deletedAt: null } }),
+      // Agencies awaiting verification (most-overdue first)
+      prisma.agency.findMany({
+        where: { isVerified: false, deletedAt: null },
+        take: 10,
+        orderBy: { createdAt: 'asc' },
+      }),
 
       // 10 most recent bookings with relations
       prisma.booking.findMany({
@@ -53,12 +57,6 @@ export const AdminService = {
         },
       }),
 
-      // Count per booking status
-      prisma.booking.groupBy({
-        by: ['status'],
-        _count: { id: true },
-      }),
-
       // Monthly revenue for the last 6 months
       prisma.payment.findMany({
         where: {
@@ -66,6 +64,12 @@ export const AdminService = {
           paidAt: { gte: sixMonthsAgo },
         },
         select: { amount: true, paidAt: true },
+      }),
+
+      // Monthly user signups for the last 6 months
+      prisma.user.findMany({
+        where: { createdAt: { gte: sixMonthsAgo }, deletedAt: null },
+        select: { createdAt: true },
       }),
     ])
 
@@ -77,22 +81,32 @@ export const AdminService = {
       revenueMap[key] = (revenueMap[key] ?? 0) + Number(p.amount)
     }
 
-    const monthlyRevenue = Object.entries(revenueMap)
+    const revenueChart = Object.entries(revenueMap)
       .map(([month, revenue]) => ({ month, revenue }))
       .sort((a, b) => a.month.localeCompare(b.month))
 
+    // Transform monthly signups into grouped { month, users } array
+    const growthMap: Record<string, number> = {}
+    for (const u of rawUserGrowth) {
+      const key = `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, '0')}`
+      growthMap[key] = (growthMap[key] ?? 0) + 1
+    }
+
+    const userGrowth = Object.entries(growthMap)
+      .map(([month, users]) => ({ month, users }))
+      .sort((a, b) => a.month.localeCompare(b.month))
+
     return {
-      totalUsers,
-      totalAgencies,
-      totalBookings,
-      totalRevenue: Number(revenueAgg._sum.amount ?? 0),
+      stats: {
+        totalUsers,
+        totalAgencies,
+        totalBookings,
+        totalRevenue: Number(revenueAgg._sum.amount ?? 0),
+      },
+      userGrowth,
+      revenueChart,
       pendingVerifications,
       recentBookings,
-      bookingsByStatus: bookingsByStatus.map((b: { status: string; _count: { id: number } }) => ({
-        status: b.status,
-        count: b._count.id,
-      })),
-      monthlyRevenue,
     }
   },
 
@@ -204,6 +218,80 @@ export const AdminService = {
     ])
 
     return { agencies, meta: buildPaginatedMeta(total, page, limit) }
+  },
+
+  /**
+   * Paginated list of all services with agency/category relations.
+   */
+  async getServices(params: Record<string, unknown>) {
+    const { page, limit, skip } = getPaginationParams(params)
+    const search = typeof params.search === 'string' ? params.search.trim() : undefined
+    const categoryId = params.categoryId ? Number(params.categoryId) : undefined
+
+    const where = {
+      deletedAt: null,
+      ...(search && {
+        OR: [
+          { title: { contains: search } },
+          { description: { contains: search } },
+        ],
+      }),
+      ...(categoryId && { categoryId }),
+    }
+
+    const [total, services] = await Promise.all([
+      prisma.service.count({ where }),
+      prisma.service.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          agency: { select: { id: true, name: true, slug: true, logo: true } },
+          category: { select: { id: true, name: true, slug: true, icon: true } },
+        },
+      }),
+    ])
+
+    return { services, meta: buildPaginatedMeta(total, page, limit) }
+  },
+
+  /**
+   * Paginated list of all bookings with service/user/agency relations.
+   * Supports optional status filter and createdAt date-range filter.
+   */
+  async getBookings(params: Record<string, unknown>) {
+    const { page, limit, skip } = getPaginationParams(params)
+    const status = typeof params.status === 'string' ? params.status : undefined
+    const dateFrom = typeof params.dateFrom === 'string' ? new Date(params.dateFrom) : undefined
+    const dateTo = typeof params.dateTo === 'string' ? new Date(params.dateTo) : undefined
+
+    const where = {
+      ...(status && { status: status as 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED' }),
+      ...((dateFrom || dateTo) && {
+        createdAt: {
+          ...(dateFrom && { gte: dateFrom }),
+          ...(dateTo && { lte: dateTo }),
+        },
+      }),
+    }
+
+    const [total, bookings] = await Promise.all([
+      prisma.booking.count({ where }),
+      prisma.booking.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          service: { select: { id: true, title: true, thumbnail: true } },
+          user: { select: { id: true, name: true, email: true, avatar: true } },
+          agency: { select: { id: true, name: true, logo: true } },
+        },
+      }),
+    ])
+
+    return { bookings, meta: buildPaginatedMeta(total, page, limit) }
   },
 
   /**

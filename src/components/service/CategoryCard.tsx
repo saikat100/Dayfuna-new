@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom'
 import {
   Home,
   Globe,
-  FileSearch,
-  FileText,
+  Languages,
   GraduationCap,
   Scale,
   Plane,
+  Compass,
+  ShieldCheck,
   Briefcase,
   ArrowUpRight,
 } from 'lucide-react'
@@ -35,15 +36,6 @@ interface CategoryConfig {
 }
 
 const categoryConfigMap: Record<string, CategoryConfig> = {
-  'apartment rent': {
-    Icon: Home,
-    bg: 'bg-gradient-to-br from-blue-50 to-blue-100/70',
-    iconBg: 'bg-blue-500 shadow-blue-200',
-    arrowBg: 'bg-blue-500',
-    textColor: 'text-blue-900',
-    countColor: 'text-blue-600',
-    ring: 'ring-blue-200/80',
-  },
   'visa processing': {
     Icon: Globe,
     bg: 'bg-gradient-to-br from-indigo-50 to-indigo-100/70',
@@ -53,23 +45,14 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     countColor: 'text-indigo-600',
     ring: 'ring-indigo-200/80',
   },
-  'pre visa processing': {
-    Icon: FileSearch,
-    bg: 'bg-gradient-to-br from-purple-50 to-purple-100/70',
-    iconBg: 'bg-purple-500 shadow-purple-200',
-    arrowBg: 'bg-purple-500',
-    textColor: 'text-purple-900',
-    countColor: 'text-purple-600',
-    ring: 'ring-purple-200/80',
-  },
-  'document processing': {
-    Icon: FileText,
-    bg: 'bg-gradient-to-br from-cyan-50 to-cyan-100/70',
-    iconBg: 'bg-cyan-500 shadow-cyan-200',
-    arrowBg: 'bg-cyan-500',
-    textColor: 'text-cyan-900',
-    countColor: 'text-cyan-600',
-    ring: 'ring-cyan-200/80',
+  'apartment rental': {
+    Icon: Home,
+    bg: 'bg-gradient-to-br from-blue-50 to-blue-100/70',
+    iconBg: 'bg-blue-500 shadow-blue-200',
+    arrowBg: 'bg-blue-500',
+    textColor: 'text-blue-900',
+    countColor: 'text-blue-600',
+    ring: 'ring-blue-200/80',
   },
   'university application': {
     Icon: GraduationCap,
@@ -80,7 +63,7 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     countColor: 'text-emerald-600',
     ring: 'ring-emerald-200/80',
   },
-  'law support': {
+  'legal support': {
     Icon: Scale,
     bg: 'bg-gradient-to-br from-amber-50 to-amber-100/70',
     iconBg: 'bg-amber-500 shadow-amber-200',
@@ -89,7 +72,7 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     countColor: 'text-amber-600',
     ring: 'ring-amber-200/80',
   },
-  'air ticket booking': {
+  'travel packages': {
     Icon: Plane,
     bg: 'bg-gradient-to-br from-rose-50 to-rose-100/70',
     iconBg: 'bg-rose-500 shadow-rose-200',
@@ -97,6 +80,33 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     textColor: 'text-rose-900',
     countColor: 'text-rose-600',
     ring: 'ring-rose-200/80',
+  },
+  'document translation': {
+    Icon: Languages,
+    bg: 'bg-gradient-to-br from-cyan-50 to-cyan-100/70',
+    iconBg: 'bg-cyan-500 shadow-cyan-200',
+    arrowBg: 'bg-cyan-500',
+    textColor: 'text-cyan-900',
+    countColor: 'text-cyan-600',
+    ring: 'ring-cyan-200/80',
+  },
+  'immigration consultation': {
+    Icon: Compass,
+    bg: 'bg-gradient-to-br from-purple-50 to-purple-100/70',
+    iconBg: 'bg-purple-500 shadow-purple-200',
+    arrowBg: 'bg-purple-500',
+    textColor: 'text-purple-900',
+    countColor: 'text-purple-600',
+    ring: 'ring-purple-200/80',
+  },
+  'health insurance': {
+    Icon: ShieldCheck,
+    bg: 'bg-gradient-to-br from-teal-50 to-teal-100/70',
+    iconBg: 'bg-teal-500 shadow-teal-200',
+    arrowBg: 'bg-teal-500',
+    textColor: 'text-teal-900',
+    countColor: 'text-teal-600',
+    ring: 'ring-teal-200/80',
   },
 }
 

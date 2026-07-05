@@ -8,6 +8,7 @@ import {
   updateService,
   deleteService,
   toggleFeaturedService,
+  toggleActiveService,
 } from '../controllers/service.controller'
 import { authenticateToken } from '../middleware/auth.middleware'
 import { requireRole } from '../middleware/role.middleware'
@@ -68,6 +69,14 @@ router.patch(
   authenticateToken,
   requireRole('ADMIN'),
   toggleFeaturedService,
+)
+
+// PATCH /api/services/:id/active
+router.patch(
+  '/:id/active',
+  authenticateToken,
+  requireRole('ADMIN'),
+  toggleActiveService,
 )
 
 export default router

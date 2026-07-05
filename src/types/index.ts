@@ -144,6 +144,38 @@ export interface Booking {
   createdAt: string
 }
 
+export interface ChatMessage {
+  id: number
+  chatId: number
+  senderId: number
+  senderType: 'USER' | 'AGENCY' | 'ADMIN'
+  content?: string
+  fileUrl?: string
+  fileType?: string
+  isRead: boolean
+  readAt?: string
+  createdAt: string
+  sender?: Pick<User, 'id' | 'name' | 'avatar'>
+}
+
+export interface Chat {
+  id: number
+  bookingId: number
+  userId: number
+  agencyId: number
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+  booking?: {
+    id: number
+    bookingNumber: string
+    status: BookingStatus
+    service: { id: number; title: string; thumbnail?: string }
+  }
+  agency?: { id: number; name: string; logo?: string }
+  lastMessage?: ChatMessage | null
+}
+
 export interface Review {
   id: number
   bookingId: number

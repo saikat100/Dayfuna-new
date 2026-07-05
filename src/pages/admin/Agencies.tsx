@@ -14,7 +14,7 @@ import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
-import { getAdminAgencies, verifyAgency, unverifyAgency } from '@/api/admin.api'
+import { getAdminAgencies, toggleAgencyVerification } from '@/api/admin.api'
 import { formatDate } from '@/lib/utils'
 import type { Agency } from '@/types'
 
@@ -59,20 +59,10 @@ export default function AdminAgencies() {
 
   const agencies: Agency[] = data?.data ?? []
 
-  const handleVerify = async (agency: Agency) => {
+  const handleToggleVerify = async (agency: Agency) => {
     setActionLoading(agency.id)
     try {
-      await verifyAgency(agency.id)
-      reload()
-    } finally {
-      setActionLoading(null)
-    }
-  }
-
-  const handleUnverify = async (agency: Agency) => {
-    setActionLoading(agency.id)
-    try {
-      await unverifyAgency(agency.id)
+      await toggleAgencyVerification(agency.id)
       reload()
     } finally {
       setActionLoading(null)
@@ -202,7 +192,7 @@ export default function AdminAgencies() {
                           <Button
                             size="sm"
                             variant="success"
-                            onClick={() => handleVerify(agency)}
+                            onClick={() => handleToggleVerify(agency)}
                             isLoading={actionLoading === agency.id}
                             leftIcon={<BadgeCheck className="w-3.5 h-3.5" />}
                           >
@@ -212,7 +202,7 @@ export default function AdminAgencies() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => handleUnverify(agency)}
+                            onClick={() => handleToggleVerify(agency)}
                             isLoading={actionLoading === agency.id}
                             leftIcon={<XIcon className="w-3.5 h-3.5" />}
                           >

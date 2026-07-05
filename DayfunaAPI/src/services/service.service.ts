@@ -357,4 +357,30 @@ export const serviceService = {
 
     return updated
   },
+
+  /**
+   * Toggle the isActive flag for a service (admin only operation).
+   * Returns the updated service or null if not found.
+   */
+  async toggleActive(id: number) {
+    const service = await prisma.service.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true, isActive: true },
+    })
+
+    if (!service) {
+      return null
+    }
+
+    const updated = await prisma.service.update({
+      where: { id },
+      data: { isActive: !service.isActive },
+      include: {
+        agency: { select: agencySelect },
+        category: { select: categorySelect },
+      },
+    })
+
+    return updated
+  },
 }

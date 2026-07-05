@@ -15,7 +15,7 @@ import { PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { getAdminDashboard, verifyAgency } from '@/api/admin.api'
+import { getAdminDashboard, toggleAgencyVerification } from '@/api/admin.api'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import type { Agency, Booking } from '@/types'
 
@@ -44,7 +44,7 @@ export default function AdminDashboard() {
     { immediate: true }
   )
 
-  const { execute: runVerify } = useApi(verifyAgency, { immediate: false })
+  const { execute: runVerify } = useApi(toggleAgencyVerification, { immediate: false })
 
   const handleVerify = async (agencyId: number) => {
     await runVerify(agencyId)
