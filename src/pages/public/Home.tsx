@@ -234,7 +234,7 @@ export default function Home() {
             {/* Trust pill */}
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 mb-7">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-sm font-semibold text-white/90">Trusted by 50,000+ clients worldwide</span>
+              <span className="text-sm font-semibold text-white/90">Trusted by 30,000+ clients worldwide</span>
             </div>
 
             {/* Heading */}
