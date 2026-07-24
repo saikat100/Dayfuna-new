@@ -1,12 +1,13 @@
+# ─── Backend (now its own repo: github.com/saikat100/DayfunaAPI) ──────────────
+DayfunaAPI/
+
 # ─── Dependencies ─────────────────────────────────────────────────────────────
 node_modules/
-DayfunaAPI/node_modules/
 
 # ─── Build Output ─────────────────────────────────────────────────────────────
 dist/
 dist-ssr/
 build/
-DayfunaAPI/dist/
 
 # ─── Environment Variables ────────────────────────────────────────────────────
 .env
@@ -17,8 +18,6 @@ DayfunaAPI/dist/
 .env.test.local
 .env.production
 .env.production.local
-DayfunaAPI/.env
-DayfunaAPI/.env.*
 
 # ─── Logs ─────────────────────────────────────────────────────────────────────
 logs/
@@ -28,7 +27,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-DayfunaAPI/logs/
 
 # ─── Runtime / PIDs ───────────────────────────────────────────────────────────
 pids/
@@ -47,12 +45,7 @@ coverage/
 .vite/
 *.tsbuildinfo
 
-# ─── Prisma ───────────────────────────────────────────────────────────────────
-# Generated client is rebuilt via `prisma generate` — no need to commit it
-DayfunaAPI/prisma/generated/
-
 # ─── Uploads / Media ──────────────────────────────────────────────────────────
-DayfunaAPI/uploads/
 public/uploads/
 
 # ─── OS ───────────────────────────────────────────────────────────────────────
