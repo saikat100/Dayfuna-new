@@ -1,6 +1,8 @@
 # Dayfuna
 
-A full-stack multi-vendor service marketplace connecting clients with verified agencies for visa processing, apartment rentals, university applications, legal support, air ticketing, and more.
+A full-stack multi-vendor service marketplace connecting clients with verified agencies for visa processing, apartment rentals, university applications, legal support, and more.
+
+This repository is the **frontend** only. The API lives in a separate repository: [saikat100/DayfunaAPI](https://github.com/saikat100/DayfunaAPI).
 
 ---
 
@@ -13,12 +15,6 @@ A full-stack multi-vendor service marketplace connecting clients with verified a
 | Forms | React Hook Form + Zod |
 | Charts | Recharts |
 | Routing | React Router v7 |
-| Backend | Node.js, Express 5 |
-| ORM | Prisma 5 |
-| Database | MySQL |
-| Auth | JWT (jsonwebtoken + bcryptjs) |
-| Security | Helmet, express-rate-limit, xss |
-| Logging | Winston, Morgan |
 
 ---
 
@@ -26,7 +22,7 @@ A full-stack multi-vendor service marketplace connecting clients with verified a
 
 ```
 Dayfuna/
-├── src/                    # React frontend
+├── src/
 │   ├── api/                # Axios API clients
 │   ├── components/         # Reusable UI components
 │   │   ├── agency/
@@ -47,14 +43,6 @@ Dayfuna/
 │   │   └── user/
 │   ├── routes/             # Route definitions & guards
 │   └── types/              # Shared TypeScript types
-├── DayfunaAPI/             # Express backend
-│   ├── prisma/             # Prisma schema & migrations
-│   └── src/
-│       ├── controllers/
-│       ├── middlewares/
-│       ├── routes/
-│       ├── services/
-│       └── index.ts
 └── public/
 ```
 
@@ -65,30 +53,30 @@ Dayfuna/
 ### Prerequisites
 
 - Node.js 18+
-- MySQL 8+
-- npm or yarn
+- The [DayfunaAPI](https://github.com/saikat100/DayfunaAPI) backend running (locally or remotely)
 
----
-
-### 1. Clone the repository
+### Setup
 
 ```bash
-git clone <repo-url>
-cd Dayfuna
+git clone https://github.com/saikat100/Dayfuna-new.git
+cd Dayfuna-new
+npm install
 ```
 
----
+Create a `.env` pointing at your backend:
 
-### 2. Frontend Setup
+```env
+VITE_API_URL=http://localhost:8000/api/v1
+VITE_APP_NAME=Dayfuna
+```
+
+For production builds, Vite automatically picks up `.env.production` instead — set `VITE_API_URL` there to the deployed API's URL.
 
 ```bash
-# Install dependencies
-npm install
-
 # Start development server (http://localhost:5173)
 npm run dev
 
-# Build for production
+# Build for production (uses .env.production)
 npm run build
 
 # Preview production build
@@ -97,51 +85,7 @@ npm run preview
 
 ---
 
-### 3. Backend Setup
-
-```bash
-cd DayfunaAPI
-
-# Install dependencies
-npm install
-
-# Copy environment file and fill in values
-cp .env.example .env
-```
-
-**`DayfunaAPI/.env`**
-
-```env
-PORT=8000
-NODE_ENV=development
-
-DATABASE_URL="mysql://root:your_password@localhost:3306/dayfunaDB"
-
-JWT_SECRET=your_super_secret_jwt_key_here
-JWT_EXPIRES_IN=7d
-
-CLIENT_URL=http://localhost:5173
-```
-
-```bash
-# Generate Prisma client
-npm run prisma:generate
-
-# Run migrations
-npm run prisma:migrate
-
-# Start development server (http://localhost:8000)
-npm run dev
-
-# Start production server
-npm run build && npm start
-```
-
----
-
 ## Available Scripts
-
-### Frontend
 
 | Command | Description |
 |---|---|
@@ -150,16 +94,15 @@ npm run build && npm start
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint |
 
-### Backend (`DayfunaAPI/`)
+---
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start API with ts-node-dev (hot reload) |
-| `npm run build` | Compile TypeScript to `dist/` |
-| `npm start` | Run compiled production server |
-| `npm run prisma:generate` | Regenerate Prisma client |
-| `npm run prisma:migrate` | Apply database migrations |
-| `npm run prisma:studio` | Open Prisma Studio GUI |
+## Deployment
+
+Pushing to `main` triggers `.github/workflows/deploy.yml`, which SSHes into the production host and runs `/root/deploy-frontend.sh`. Configure these repository secrets under **Settings → Secrets and variables → Actions**:
+
+- `SSH_HOST`
+- `SSH_USER`
+- `SSH_PRIVATE_KEY`
 
 ---
 
@@ -179,7 +122,7 @@ npm run build && npm start
 - **Booking** — Book services, upload documents, track booking status
 - **Agency Dashboard** — Service management, booking pipeline, client list, reviews, earnings
 - **Admin Panel** — User & agency management, service approval, banner control, blog CMS, analytics
-- **Auth** — JWT-based login, role-based route guards, forgot-password flow
+- **Auth** — JWT-based login with refresh tokens, role-based route guards
 
 ---
 
