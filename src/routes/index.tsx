@@ -24,6 +24,7 @@ const BlogDetail = lazy(() => import('@/pages/public/BlogDetail'))
 const Login = lazy(() => import('@/pages/auth/Login'))
 const Register = lazy(() => import('@/pages/auth/Register'))
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'))
+const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'))
 
 // User pages
 const UserDashboard = lazy(() => import('@/pages/user/Dashboard'))
@@ -78,6 +79,7 @@ const router = createBrowserRouter([
       { path: '/login', element: withSuspense(<Login />) },
       { path: '/register', element: withSuspense(<Register />) },
       { path: '/forgot-password', element: withSuspense(<ForgotPassword />) },
+      { path: '/reset-password', element: withSuspense(<ResetPassword />) },
     ],
   },
   // User routes

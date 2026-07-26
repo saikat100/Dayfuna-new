@@ -122,7 +122,7 @@ Pushing to `main` triggers `.github/workflows/deploy.yml`, which SSHes into the 
 - **Booking** — Book services, upload documents, track booking status
 - **Agency Dashboard** — Service management, booking pipeline, client list, reviews, earnings
 - **Admin Panel** — User & agency management, service approval, banner control, blog CMS, analytics
-- **Auth** — JWT-based login with refresh tokens, role-based route guards
+- **Auth** — JWT-based login with refresh tokens, role-based route guards, email-based forgot/reset password
 
 ---
 
