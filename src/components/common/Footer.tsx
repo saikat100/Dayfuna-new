@@ -26,13 +26,13 @@ function FacebookIcon({ className }: { className?: string }) {
 }
 
 const serviceLinks = [
-  { label: 'Visa & Immigration', href: '/services/visa-immigration' },
-  { label: 'Work Permits', href: '/services/work-permits' },
-  { label: 'Document Attestation', href: '/services/document-attestation' },
-  { label: 'Translation Services', href: '/services/translation' },
-  { label: 'Travel Insurance', href: '/services/travel-insurance' },
-  { label: 'Airport Transfers', href: '/services/airport-transfers' },
-  { label: 'Hotel Booking', href: '/services/hotel-booking' },
+  { label: 'Visa Processing', href: '/services?search=Visa+Processing' },
+  { label: 'Pre Visa Processing', href: '/services?search=Pre+Visa+Processing' },
+  { label: 'Document Processing', href: '/services?search=Document+Processing' },
+  { label: 'Apartment Rent', href: '/services?search=Apartment+Rent' },
+  { label: 'University Application', href: '/services?search=University+Application' },
+  { label: 'Law Support', href: '/services?search=Law+Support' },
+  { label: 'Air Ticket Booking', href: '/services?search=Air+Ticket+Booking' },
 ]
 
 const companyLinks = [
