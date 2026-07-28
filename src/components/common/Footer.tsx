@@ -46,7 +46,7 @@ const legalLinks = [
 
 export default function Footer() {
   const { data: categoriesData } = useApi<ServiceCategory[]>(getCategories, { immediate: true })
-  const categories = (Array.isArray(categoriesData) ? categoriesData : []).slice(0, 7)
+  const categories = Array.isArray(categoriesData) ? categoriesData : []
 
   return (
     <footer className="bg-slate-900 text-slate-300">
