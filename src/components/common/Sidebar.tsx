@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { X, Globe } from 'lucide-react'
+import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import logo from '@/assets/logo.png'
 
 interface SidebarItem {
   label: string
@@ -52,18 +53,14 @@ export default function Sidebar({
         dark ? 'border-b border-slate-800' : 'border-b border-slate-100'
       )}>
         {!collapsed && (
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-sm flex-shrink-0">
-              <Globe className="w-4 h-4 text-white" strokeWidth={2.5} />
-            </div>
-            <span className={cn(
-              'text-base font-bold tracking-tight',
-              dark
-                ? 'text-white'
-                : 'bg-gradient-to-r from-indigo-600 to-indigo-800 bg-clip-text text-transparent'
-            )}>
-              Dayfuna
-            </span>
+          <Link
+            to="/"
+            className={cn(
+              'inline-flex items-center',
+              dark && 'bg-white rounded-lg px-2.5 py-1 shadow-sm'
+            )}
+          >
+            <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
           </Link>
         )}
         <button

@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
-  Globe,
   Bell,
   Menu,
   X,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
+import logo from '@/assets/logo.png'
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -64,13 +64,8 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-[68px]">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 flex-shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-md shadow-indigo-200">
-              <Globe className="w-4.5 h-4.5 text-white" strokeWidth={2.5} />
-            </div>
-            <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-600 to-indigo-800 bg-clip-text text-transparent tracking-tight">
-              Dayfuna
-            </span>
+          <Link to="/" className="flex items-center flex-shrink-0">
+            <img src={logo} alt="Dayfuna" className="h-10 w-auto" />
           </Link>
 
           {/* Desktop nav links */}

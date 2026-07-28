@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useLocation as useLocHook } from 'react-router-dom'
+import logo from '@/assets/logo.png'
 
 const sidebarItems = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -54,7 +55,9 @@ function DarkSidebar({
     <div className="flex flex-col h-full bg-slate-900">
       {/* Sidebar header */}
       <div className="flex items-center justify-between px-4 h-16 border-b border-slate-700 flex-shrink-0">
-        <span className="text-white text-base font-bold tracking-tight">Admin Panel</span>
+        <Link to="/admin" className="inline-flex items-center bg-white rounded-lg px-2.5 py-1 shadow-sm">
+          <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
+        </Link>
         <button
           className="lg:hidden p-1 rounded-md text-slate-400 hover:text-slate-200"
           onClick={onClose}

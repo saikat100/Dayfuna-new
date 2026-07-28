@@ -1,5 +1,6 @@
 import { CheckCircle } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
+import logo from '@/assets/logo.png'
 
 const highlights = [
   '500+ Verified Agencies',
@@ -14,7 +15,9 @@ export default function AuthLayout() {
       <div className="hidden lg:flex lg:w-1/2 xl:w-2/5 flex-col items-center justify-center bg-gradient-to-br from-indigo-600 to-indigo-800 px-12 py-16">
         <div className="text-center text-white max-w-xs">
           {/* Logo */}
-          <h1 className="text-4xl font-bold tracking-tight mb-3">Dayfuna</h1>
+          <div className="inline-flex items-center bg-white rounded-xl px-4 py-2.5 mb-5 shadow-md">
+            <img src={logo} alt="Dayfuna" className="h-10 w-auto" />
+          </div>
           {/* Tagline */}
           <p className="text-indigo-200 text-base mb-10">Your trusted service marketplace</p>
           {/* Bullet points */}
@@ -34,8 +37,8 @@ export default function AuthLayout() {
         <div className="w-full max-w-md mx-auto">
           {/* Mobile brand */}
           <div className="lg:hidden text-center mb-8">
-            <h1 className="text-3xl font-bold text-indigo-600">Dayfuna</h1>
-            <p className="text-slate-500 text-sm mt-1">Your trusted service marketplace</p>
+            <img src={logo} alt="Dayfuna" className="h-11 w-auto mx-auto" />
+            <p className="text-slate-500 text-sm mt-2">Your trusted service marketplace</p>
           </div>
           <Outlet />
         </div>

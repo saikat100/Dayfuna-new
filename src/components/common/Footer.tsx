@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Globe } from 'lucide-react'
+import logo from '@/assets/logo.png'
 
 function LinkedInIcon({ className }: { className?: string }) {
   return (
@@ -59,11 +59,8 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-sm">
-                <Globe className="w-4 h-4 text-white" strokeWidth={2.5} />
-              </div>
-              <span className="text-xl font-bold text-white tracking-tight">Dayfuna</span>
+            <Link to="/" className="inline-flex items-center bg-white rounded-lg px-3 py-1.5 mb-3 shadow-sm">
+              <img src={logo} alt="Dayfuna" className="h-8 w-auto" />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-[220px]">
               Your trusted service marketplace for all your visa, travel, and document needs.
