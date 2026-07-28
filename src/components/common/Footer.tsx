@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom'
 import logo from '@/assets/logo.png'
+import { useApi } from '@/hooks/useApi'
+import { getCategories } from '@/api/category.api'
+import type { ServiceCategory } from '@/types'
 
 function LinkedInIcon({ className }: { className?: string }) {
   return (
@@ -25,16 +28,6 @@ function FacebookIcon({ className }: { className?: string }) {
   )
 }
 
-const serviceLinks = [
-  { label: 'Visa Processing', href: '/services?search=Visa+Processing' },
-  { label: 'Pre Visa Processing', href: '/services?search=Pre+Visa+Processing' },
-  { label: 'Document Processing', href: '/services?search=Document+Processing' },
-  { label: 'Apartment Rent', href: '/services?search=Apartment+Rent' },
-  { label: 'University Application', href: '/services?search=University+Application' },
-  { label: 'Law Support', href: '/services?search=Law+Support' },
-  { label: 'Air Ticket Booking', href: '/services?search=Air+Ticket+Booking' },
-]
-
 const companyLinks = [
   { label: 'About Us', href: '/about' },
   { label: 'Blog', href: '/blog' },
@@ -52,6 +45,9 @@ const legalLinks = [
 ]
 
 export default function Footer() {
+  const { data: categoriesData } = useApi<ServiceCategory[]>(getCategories, { immediate: true })
+  const categories = (Array.isArray(categoriesData) ? categoriesData : []).slice(0, 7)
+
   return (
     <footer className="bg-slate-900 text-slate-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
@@ -73,13 +69,13 @@ export default function Footer() {
               Services
             </h3>
             <ul className="space-y-2.5">
-              {serviceLinks.map((link) => (
-                <li key={link.href}>
+              {categories.map((cat) => (
+                <li key={cat.id}>
                   <Link
-                    to={link.href}
+                    to={`/services?categoryId=${cat.id}`}
                     className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
                   >
-                    {link.label}
+                    {cat.name}
                   </Link>
                 </li>
               ))}
