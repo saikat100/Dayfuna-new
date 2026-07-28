@@ -68,7 +68,17 @@ apiClient.interceptors.response.use(
       _retry?: boolean
     }
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // A 401 from these endpoints means "bad credentials", not "expired
+    // session" — they're unauthenticated requests, so the refresh/redirect
+    // flow below doesn't apply (it would otherwise hard-redirect the login
+    // page to itself on every failed login attempt).
+    const url = originalRequest.url ?? ''
+    const isPublicAuthEndpoint =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/refresh')
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isPublicAuthEndpoint) {
       const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
 
       if (!refreshToken) {
