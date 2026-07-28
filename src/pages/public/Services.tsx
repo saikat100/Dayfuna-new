@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
@@ -140,23 +140,29 @@ interface FilterState {
   sortBy?: string
 }
 
+function filtersFromParams(params: URLSearchParams): FilterState {
+  return {
+    categoryId: params.get('categoryId') ?? undefined,
+    minPrice: params.get('minPrice') ?? undefined,
+    maxPrice: params.get('maxPrice') ?? undefined,
+    rating: params.get('rating') ?? undefined,
+    sortBy: params.get('sortBy') ?? 'latest',
+  }
+}
+
 export default function Services() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  // Derive filter state from URL
-  const initialFilters: FilterState = {
-    categoryId: searchParams.get('categoryId') ?? undefined,
-    minPrice: searchParams.get('minPrice') ?? undefined,
-    maxPrice: searchParams.get('maxPrice') ?? undefined,
-    rating: searchParams.get('rating') ?? undefined,
-    sortBy: searchParams.get('sortBy') ?? 'latest',
-  }
-
-  const [filters, setFilters] = useState<FilterState>(initialFilters)
+  const [filters, setFilters] = useState<FilterState>(() => filtersFromParams(searchParams))
   const [searchInput, setSearchInput] = useState(searchParams.get('search') ?? '')
   const [page, setPage] = useState(Number(searchParams.get('page') ?? '1'))
 
   const debouncedSearch = useDebounce(searchInput, 500)
+
+  // Tracks the query string our own "write" effect last produced, so the
+  // "sync" effect below can tell its own writes apart from external
+  // navigation (e.g. clicking a category link while already on this page).
+  const lastWrittenSearch = useRef<string | null>(null)
 
   // Sync URL when filters/search/page change
   useEffect(() => {
@@ -168,8 +174,19 @@ export default function Services() {
     if (filters.rating) params.rating = filters.rating
     if (filters.sortBy && filters.sortBy !== 'latest') params.sortBy = filters.sortBy
     if (page > 1) params.page = String(page)
+    lastWrittenSearch.current = new URLSearchParams(params).toString()
     setSearchParams(params, { replace: true })
   }, [debouncedSearch, filters, page])
+
+  // Re-sync local state when the URL changes from outside this component
+  // (e.g. navigating here again via a Link while already on /services),
+  // since React Router doesn't remount the component for a query-only change.
+  useEffect(() => {
+    if (searchParams.toString() === lastWrittenSearch.current) return
+    setFilters(filtersFromParams(searchParams))
+    setSearchInput(searchParams.get('search') ?? '')
+    setPage(Number(searchParams.get('page') ?? '1'))
+  }, [searchParams])
 
   // Reset page when filters/search change
   useEffect(() => {
