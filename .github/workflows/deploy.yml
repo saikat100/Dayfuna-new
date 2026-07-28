@@ -1,4 +1,4 @@
-name: Deploy Frontend
+name: Deploy Backend
 
 on:
   push:
@@ -15,6 +15,19 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          timeout: 60s
-          command_timeout: 10m
-          script: bash /root/deploy-frontend.sh
+          timeout: 90s
+          command_timeout: 15m
+          script: bash /root/deploy-backend.sh
+        continue-on-error: true
+
+      - name: Retry Deploy via SSH (if first attempt failed)
+        if: failure()
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          timeout: 90s
+          command_timeout: 15m
+          script: bash /root/deploy-backend.sh
