@@ -258,7 +258,7 @@ export default function Register() {
               <input
                 id="agencyName"
                 type="text"
-                placeholder="Acme Travel Agency"
+                placeholder="Acme Stays"
                 {...register('agencyName')}
                 className={`block w-full rounded-lg border pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
                   errors.agencyName

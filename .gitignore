@@ -1,7 +1,3 @@
-# ─── Backend (now its own repo: github.com/saikat100/DayfunaAPI) ──────────────
-DayfunaAPI/
-Dayfuna/
-
 # ─── Dependencies ─────────────────────────────────────────────────────────────
 node_modules/
 

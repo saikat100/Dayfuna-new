@@ -10,6 +10,21 @@ Sibling repos (each has its own git):
 | `DayfunaBackend` | Express + Prisma + MySQL API | `saikat100/DayfunaAPI` |
 | `DayfunaMobileApp` | React Native app | — |
 
+## Business
+
+**Dayfuna** is an **Airbnb-style marketplace for stays and travel**: clients (USER) book apartments, houses, hotels and travel packages from verified hosts/agencies (AGENCY); admins (ADMIN) run the platform. Domain: dayfuna.com.
+
+Target service categories (seeded in `DayfunaBackend/prisma/seed.ts`):
+
+1. Apartment Rental
+2. House Rental
+3. Hotel Booking
+4. Travel Packages
+
+Sister business: **GlobeAdmit** (study-abroad services: visa, university application, legal, translation, immigration, health insurance). It is a separate set of repos (`GlobeAdmit*`) with its own database. Those categories no longer belong in Dayfuna.
+
+> Status: the local `dayfunaDB` still contains the original 8 mixed categories and their services/bookings. Clean-up is pending (see below). The stay-specific booking model (check-in/out dates, guests, nightly price, amenities, location) is not implemented yet — services currently use the generic `price` / `priceType` model.
+
 ## Stack
 
 React 19, Vite 8, TypeScript 6, Tailwind CSS v4 (`@tailwindcss/vite`), React Router v7 (`createBrowserRouter`), React Hook Form + Zod, Axios, Recharts, Lucide icons, `clsx` + `tailwind-merge` + `class-variance-authority`, Radix Avatar. shadcn config exists (`components.json`, style `default`, base color slate) but the `ui/` components are hand-written.
@@ -86,8 +101,6 @@ Base `/api/v1`. Responses are `{ success, data, message }` style with pagination
 ## Deployment
 
 Push to `main` → `.github/workflows/deploy.yml` SSHes to the host and runs `/root/deploy-frontend.sh`. Secrets: `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`.
-
-**Local state to know:** after the folder restructure, `.github/workflows/deploy.yml`, `.claude/skills/frontend-design/*` and the remote `.gitignore` exist on `origin/main` but are missing/different in the working tree (`git reset origin/main` showed them as deleted/modified). Restore with `git checkout -- .github .claude .gitignore` before committing, otherwise pushing would delete the deploy workflow.
 
 ## Gotchas
 

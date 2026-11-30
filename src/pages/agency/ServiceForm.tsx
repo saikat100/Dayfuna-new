@@ -369,7 +369,7 @@ export default function ServiceForm() {
           <CardBody className="space-y-5">
             <Input
               label="Title"
-              placeholder="e.g. Business Visa Application"
+              placeholder="e.g. Cozy 2-Bedroom Apartment in Gulshan"
               error={errors.title?.message}
               {...register('title')}
             />

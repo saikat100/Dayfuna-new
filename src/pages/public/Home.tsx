@@ -46,13 +46,10 @@ function SkeletonCard() {
 // ─── Category Dropdown Options ─────────────────────────────────────────────────
 
 const CATEGORY_OPTIONS = [
-  'Visa Processing',
-  'Pre Visa Processing',
-  'Document Processing',
-  'Apartment Rent',
-  'University Application',
-  'Law Support',
-  'Air Ticket Booking',
+  'Apartment Rental',
+  'House Rental',
+  'Hotel Booking',
+  'Travel Packages',
 ]
 
 // ─── Testimonials ──────────────────────────────────────────────────────────────
@@ -60,16 +57,16 @@ const CATEGORY_OPTIONS = [
 const TESTIMONIALS = [
   {
     quote:
-      'Excellent experience booking through Dayfuna. The visa processing agency handled everything smoothly. Got my visa in record time!',
+      'Excellent experience booking through Dayfuna. The hotel was exactly as listed and check-in was effortless. Will book again!',
     name: 'Sarah Chen',
-    role: 'Software Engineer',
+    role: 'Frequent Traveler',
     initials: 'SC',
     rating: 5,
     gradient: 'from-indigo-400 to-indigo-600',
   },
   {
     quote:
-      'Found the perfect apartment through Dayfuna. The agency was professional and responsive. Highly recommend this platform!',
+      'Found the perfect apartment through Dayfuna. The host was professional and responsive. Highly recommend this platform!',
     name: 'Mohammed Al-Rashid',
     role: 'Business Consultant',
     initials: 'MA',
@@ -78,9 +75,9 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      'Used Dayfuna for university application assistance. The team guided me through the entire process. Now studying at my dream school!',
+      'Booked a family travel package through Dayfuna. Everything was organised end to end and we had a wonderful trip!',
     name: 'Priya Sharma',
-    role: 'Graduate Student',
+    role: 'Family Traveler',
     initials: 'PS',
     rating: 5,
     gradient: 'from-emerald-400 to-emerald-600',
@@ -93,9 +90,9 @@ const PLACEHOLDER_AGENCIES: Agency[] = [
   {
     id: 1,
     userId: 1,
-    name: 'Global Visa Solutions',
-    slug: 'global-visa-solutions',
-    description: 'Expert visa processing for all destinations.',
+    name: 'Skyline Stays',
+    slug: 'skyline-stays',
+    description: 'Curated apartments and houses in prime locations.',
     city: 'Dhaka',
     country: 'Bangladesh',
     isVerified: true,
@@ -123,9 +120,9 @@ const PLACEHOLDER_AGENCIES: Agency[] = [
   {
     id: 3,
     userId: 3,
-    name: 'EduBridge Consultancy',
-    slug: 'edubridge-consultancy',
-    description: 'University application support worldwide.',
+    name: 'Harbor View Hotels',
+    slug: 'harbor-view-hotels',
+    description: 'Comfortable hotel stays at great rates.',
     city: 'Sylhet',
     country: 'Bangladesh',
     isVerified: true,
@@ -251,7 +248,7 @@ export default function Home() {
             </h1>
 
             <p className="text-lg md:text-xl text-indigo-100/90 mb-10 leading-relaxed max-w-2xl">
-              Connect with verified agencies for visa processing, apartment rentals, university applications, legal support & more — all in one place.
+              Book apartments, houses, hotels and travel packages from verified hosts and agencies — all in one place.
             </p>
 
             {/* CTA Buttons */}
@@ -319,7 +316,7 @@ export default function Home() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search visa, apartment, university..."
+                  placeholder="Search apartment, house, hotel..."
                   className="flex-1 py-3 pr-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent min-w-0"
                 />
               </div>

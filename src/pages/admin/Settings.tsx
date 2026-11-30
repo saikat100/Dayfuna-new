@@ -46,7 +46,7 @@ function ToggleSwitch({
 function GeneralSettingsCard() {
   // TODO: fetch initial values from API
   const [siteName, setSiteName] = useState('Dayfuna')
-  const [tagline, setTagline] = useState('Find and book travel services with ease')
+  const [tagline, setTagline] = useState('Find and book stays and travel with ease')
   const [supportEmail, setSupportEmail] = useState('support@dayfuna.com')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)

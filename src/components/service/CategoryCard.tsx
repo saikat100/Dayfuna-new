@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import {
   Home,
+  House,
+  Hotel,
   Globe,
   Languages,
   GraduationCap,
@@ -53,6 +55,24 @@ const categoryConfigMap: Record<string, CategoryConfig> = {
     textColor: 'text-blue-900',
     countColor: 'text-blue-600',
     ring: 'ring-blue-200/80',
+  },
+  'house rental': {
+    Icon: House,
+    bg: 'bg-gradient-to-br from-sky-50 to-sky-100/70',
+    iconBg: 'bg-sky-500 shadow-sky-200',
+    arrowBg: 'bg-sky-500',
+    textColor: 'text-sky-900',
+    countColor: 'text-sky-600',
+    ring: 'ring-sky-200/80',
+  },
+  'hotel booking': {
+    Icon: Hotel,
+    bg: 'bg-gradient-to-br from-violet-50 to-violet-100/70',
+    iconBg: 'bg-violet-500 shadow-violet-200',
+    arrowBg: 'bg-violet-500',
+    textColor: 'text-violet-900',
+    countColor: 'text-violet-600',
+    ring: 'ring-violet-200/80',
   },
   'university application': {
     Icon: GraduationCap,
