@@ -76,4 +76,3 @@ export function AgencyCard({ agency, paint = 'teal' }: AgencyCardProps) {
   )
 }
 
-export default AgencyCard

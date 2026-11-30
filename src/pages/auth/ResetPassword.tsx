@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Lock, CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react'
 import { resetPassword } from '@/api/auth.api'
-import { AuthField, PasswordField, FormAlert, SubmitButton, AuthHeading, authLink } from '@/components/auth/AuthFields'
+import { PasswordField, FormAlert, SubmitButton, AuthHeading, authLink } from '@/components/auth/AuthFields'
 
 // ─── Schema ──────────────────────────────────────────────────────────────────
 

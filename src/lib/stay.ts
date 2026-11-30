@@ -70,11 +70,10 @@ export const PROPERTY_TYPE_LABEL: Record<PropertyType, string> = {
   TRAVEL_PACKAGE: 'Travel package',
 }
 
-export const STAY_TYPES: PropertyType[] = ['APARTMENT', 'HOUSE', 'HOTEL_ROOM']
 
 /** True for listings booked by check-in and check-out date. */
 export function isStay(s: Pick<Service, 'propertyType'> | null | undefined): boolean {
-  return !!s?.propertyType && STAY_TYPES.includes(s.propertyType)
+  return !!s?.propertyType && (s.propertyType === 'APARTMENT' || s.propertyType === 'HOUSE' || s.propertyType === 'HOTEL_ROOM')
 }
 
 export function isTravelPackage(s: Pick<Service, 'propertyType'> | null | undefined): boolean {

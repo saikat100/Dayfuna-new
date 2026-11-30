@@ -6,7 +6,7 @@ import { getAgencyBookings } from '@/api/agency.api'
 import { Avatar } from '@/components/ui/Avatar'
 import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Card, CardBody } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { Pagination } from '@/components/ui/Pagination'
@@ -93,7 +93,7 @@ export default function AgencyClients() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i}>
-              <CardContent className="pt-6">
+              <CardBody className="pt-6">
                 <div className="flex items-center gap-3 mb-4">
                   <Skeleton className="h-10 w-10 rounded-full" />
                   <div className="flex-1">
@@ -103,7 +103,7 @@ export default function AgencyClients() {
                 </div>
                 <Skeleton className="h-3 w-full mb-2" />
                 <Skeleton className="h-3 w-2/3" />
-              </CardContent>
+              </CardBody>
             </Card>
           ))}
         </div>
@@ -118,7 +118,7 @@ export default function AgencyClients() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paginated.map(client => (
               <Card key={client.userId} className="hover:shadow-elevated transition-shadow">
-                <CardContent className="pt-6">
+                <CardBody className="pt-6">
                   <div className="flex items-center gap-3 mb-4">
                     <Avatar src={client.avatar} name={client.name} size="md" />
                     <div className="min-w-0">
@@ -140,7 +140,7 @@ export default function AgencyClients() {
                       <span className="text-slate-700">{formatDate(client.lastBooking)}</span>
                     </div>
                   </div>
-                </CardContent>
+                </CardBody>
               </Card>
             ))}
           </div>

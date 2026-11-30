@@ -26,7 +26,6 @@ import { getBookingById, updateBookingStatus } from '@/api/booking.api'
 import type { Booking, BookingDocument } from '@/types'
 import { BookingStatus, PaymentStatus } from '@/types'
 import { formatDate, formatCurrency, cn } from '@/lib/utils'
-import apiClient from '@/api/client'
 import { uploadBookingDocument } from '@/api/document.api'
 import { StayDetails } from '@/components/booking/StaySummary'
 import { formatDay } from '@/lib/stay'
@@ -290,7 +289,7 @@ export default function AgencyBookingDetail() {
             </Card>
           )}
 
-          {/* Client Info */}
+          {/* Guest info */}
           {user && (
             <Card>
               <CardHeader>

@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/Button'
 import { getBookings } from '@/api/booking.api'
 import { getServices } from '@/api/service.api'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 import { formatDate, formatCurrency } from '@/lib/utils'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -132,7 +131,7 @@ export default function AgencyDashboard() {
   const currency =
     bookingsResp?.data?.[0]?.currency ?? servicesResp?.data?.[0]?.currency ?? undefined
 
-  const agencyName = user?.agency?.name ?? user?.name ?? 'Agency'
+  const agencyName = user?.agency?.name ?? user?.name ?? 'Host'
 
   return (
     <div className="space-y-8">

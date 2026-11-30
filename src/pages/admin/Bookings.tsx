@@ -12,7 +12,6 @@ import { getAdminBookings } from '@/api/admin.api'
 import { formatDay, formatDayShort, plural } from '@/lib/stay'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -148,7 +147,7 @@ export default function AdminBookings() {
                   <tr className="border-b border-teal-900/15 text-left bg-teal-50">
                     <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Booking no.</th>
                     <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Listing</th>
-                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Client</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Guest</th>
                     <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Host / agency</th>
                     <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Status</th>
                     <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Amount</th>

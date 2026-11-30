@@ -1,6 +1,6 @@
 # Dayfuna
 
-A full-stack multi-vendor service marketplace connecting clients with verified agencies for visa processing, apartment rentals, university applications, legal support, and more.
+Dayfuna is an Airbnb-style marketplace for stays and travel in Bangladesh. Guests book apartments, houses, hotels and travel packages from verified hosts and agencies.
 
 This repository is the **frontend** only. The API lives in a separate repository: [saikat100/DayfunaAPI](https://github.com/saikat100/DayfunaAPI).
 
@@ -29,6 +29,7 @@ Dayfuna/
 │   │   ├── booking/
 │   │   ├── charts/
 │   │   ├── common/         # Navbar, Footer, Sidebar
+│   │   ├── calendar/       # Date range picker, availability calendar
 │   │   ├── dashboard/
 │   │   ├── service/
 │   │   └── ui/             # Base components (Button, Modal, Input…)
@@ -90,7 +91,7 @@ npm run preview
 | Command | Description |
 |---|---|
 | `npm run dev` | Start Vite dev server with HMR |
-| `npm run build` | TypeScript check + production build |
+| `npm run build` | Production build (run `npx tsc --noEmit` for a type check) |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint |
 
@@ -110,19 +111,21 @@ Pushing to `main` triggers `.github/workflows/deploy.yml`, which SSHes into the 
 
 | Role | Access |
 |---|---|
-| `USER` | Browse services, make bookings, manage profile & documents |
-| `AGENCY` | Manage services, view bookings & clients, dashboard analytics |
-| `ADMIN` | Full platform control — users, agencies, services, banners, blogs |
+| `USER` (guest) | Browse listings, send booking requests, manage profile and documents |
+| `AGENCY` (host) | Manage listings and availability, handle booking requests, view guests and reviews |
+| `ADMIN` | Full platform control — users, hosts and agencies, listings, banners, blogs |
 
 ---
 
 ## Features
 
-- **Public** — Browse services by category, search & filter, view agency profiles, read blogs
-- **Booking** — Book services, upload documents, track booking status
-- **Agency Dashboard** — Service management, booking pipeline, client list, reviews, earnings
-- **Admin Panel** — User & agency management, service approval, banner control, blog CMS, analytics
-- **Auth** — JWT-based login with refresh tokens, role-based route guards, email-based forgot/reset password
+- **Public**: browse listings by category, search and filter by dates and guests, view host profiles, read blogs
+- **Booking**: pick check-in and check-out dates, send a booking request, chat with the host, upload documents, track status
+- **Host dashboard**: listings, availability calendar, booking requests, guests, reviews
+- **Admin panel**: users, hosts and agencies, listings, banners, blog CMS
+- **Auth**: JWT login with refresh tokens, role-based route guards, email forgot/reset password
+
+Not included: online payment, instant book, automatic refunds.
 
 ---
 

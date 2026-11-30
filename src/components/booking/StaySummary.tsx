@@ -3,10 +3,6 @@ import { formatCurrency } from '@/lib/utils'
 import { formatClock, formatDay, formatDayShort, num, plural } from '@/lib/stay'
 import type { Booking } from '@/types'
 
-export function hasStayDates(b: Pick<Booking, 'checkIn' | 'checkOut'>): boolean {
-  return !!b.checkIn && !!b.checkOut
-}
-
 /** "12 Dec to 15 Dec 2026, 3 nights, 2 guests" for lists and cards. */
 export function StayLine({ booking, className }: { booking: Booking; className?: string }) {
   const { checkIn, checkOut, nights, guests } = booking

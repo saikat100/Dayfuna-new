@@ -39,7 +39,7 @@ const paintFor: Record<Motif, PlatePaint> = {
 }
 
 /** Painted scenes authored for the plates. Flat enamel colors, no photos. */
-export function CategoryMotif({ motif, className }: { motif: Motif; className?: string }) {
+function CategoryMotif({ motif, className }: { motif: Motif; className?: string }) {
   return (
     <svg viewBox="0 0 200 120" role="img" aria-hidden="true" className={className} focusable="false">
       <rect width="200" height="120" fill="#c9ebe6" />
@@ -140,4 +140,3 @@ export function CategoryCard({ category, onClick, tilt = 0, paint, swing, delay,
   )
 }
 
-export default CategoryCard

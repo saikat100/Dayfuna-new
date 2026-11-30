@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -23,7 +22,6 @@ import { Textarea } from '@/components/ui/Textarea'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { updateAgency } from '@/api/agency.api'
-import type { Agency } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
 import apiClient from '@/api/client'
 

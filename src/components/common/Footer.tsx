@@ -37,7 +37,7 @@ export default function Footer() {
               <img src={logo} alt="Dayfuna" className="h-8 w-auto" />
             </Link>
             <p className="text-sm text-teal-100 leading-relaxed max-w-[240px]">
-              Your trusted marketplace for apartments, houses, hotels and travel packages.
+              Stays and trips, booked with verified hosts.
             </p>
           </div>
 

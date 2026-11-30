@@ -9,7 +9,6 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { Input } from '@/components/ui/Input'
 import { getBookings, updateBookingStatus } from '@/api/booking.api'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 import { cn } from '@/lib/utils'
 import { PageHeader } from '@/components/admin/PageHeader'
 

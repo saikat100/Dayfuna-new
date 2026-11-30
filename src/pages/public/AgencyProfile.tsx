@@ -8,7 +8,6 @@ import {
   Phone,
   Mail,
   Briefcase,
-  Users,
   MessageSquare,
   ChevronRight,
   Building2,

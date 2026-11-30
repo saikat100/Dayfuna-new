@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import { Star, MessageSquare, Reply } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Textarea'
 import { getBookings } from '@/api/booking.api'
 import type { Booking, Review } from '@/types'
-import { BookingStatus } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
 import apiClient from '@/api/client'
 

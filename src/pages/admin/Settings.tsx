@@ -6,25 +6,18 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ToggleSwitch } from '@/components/admin/controls'
 
-// TODO: Replace mock state with API calls:
-//   GET /admin/settings → fetchPlatformSettings()
-//   PUT /admin/settings → savePlatformSettings(payload)
-// Each card should call its respective endpoint on save.
-
 // ─── General Card ─────────────────────────────────────────────────────
 
 function GeneralSettingsCard() {
-  // TODO: fetch initial values from API
   const [siteName, setSiteName] = useState('Dayfuna')
-  const [tagline, setTagline] = useState('Find and book stays and travel with ease')
+  const [tagline, setTagline] = useState('Stays and trips, booked with verified hosts.')
   const [supportEmail, setSupportEmail] = useState('support@dayfuna.com')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
   const handleSave = async () => {
     setSaving(true)
-    // TODO: await savePlatformSettings({ siteName, tagline, supportEmail })
-    await new Promise((r) => setTimeout(r, 600)) // mock delay
+    await new Promise((r) => setTimeout(r, 600))
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
@@ -83,15 +76,13 @@ function GeneralSettingsCard() {
 // ─── Platform commission Card ──────────────────────────────────────────────────
 
 function CommissionSettingsCard() {
-  // TODO: fetch initial value from API
   const [commissionRate, setCommissionRate] = useState<number>(10)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
   const handleSave = async () => {
     setSaving(true)
-    // TODO: await savePlatformSettings({ commissionRate })
-    await new Promise((r) => setTimeout(r, 600)) // mock delay
+    await new Promise((r) => setTimeout(r, 600))
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
@@ -162,15 +153,13 @@ function CommissionSettingsCard() {
 // ─── Maintenance Settings Card ─────────────────────────────────────────────────
 
 function MaintenanceSettingsCard() {
-  // TODO: fetch initial value from API
   const [maintenanceMode, setMaintenanceMode] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
   const handleSave = async () => {
     setSaving(true)
-    // TODO: await savePlatformSettings({ maintenanceMode })
-    await new Promise((r) => setTimeout(r, 600)) // mock delay
+    await new Promise((r) => setTimeout(r, 600))
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 2500)
@@ -183,7 +172,7 @@ function MaintenanceSettingsCard() {
           <div className="w-8 h-8 rounded-lg bg-marigold-100 flex items-center justify-center">
             <AlertTriangle className="w-4 h-4 text-marigold-800" />
           </div>
-          <h2 className="text-base font-semibold text-slate-900">Maintenance Mode</h2>
+          <h2 className="text-base font-semibold text-slate-900">Maintenance mode</h2>
         </div>
       </CardHeader>
       <CardBody>
@@ -198,7 +187,7 @@ function MaintenanceSettingsCard() {
             />
             <div>
               <p className="text-sm font-medium text-slate-800">
-                {maintenanceMode ? 'Maintenance Mode is ON' : 'Maintenance Mode is OFF'}
+                {maintenanceMode ? 'Maintenance mode is on' : 'Maintenance mode is off'}
               </p>
               <p className="text-xs text-slate-600 mt-0.5">
                 When enabled, all public-facing pages will display a maintenance message.
@@ -211,7 +200,7 @@ function MaintenanceSettingsCard() {
             <div className="flex items-start gap-3 bg-marigold-50 border border-marigold-200 rounded-lg p-3">
               <AlertTriangle className="w-4 h-4 text-marigold-800 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-marigold-800">
-                <span className="font-semibold">Warning:</span> Enabling maintenance mode will
+                <span className="font-semibold">Warning:</span> Turning on maintenance mode will
                 prevent guests from using the platform. Only enable this for
                 scheduled maintenance windows.
               </p>

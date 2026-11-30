@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { Mail, CheckCircle, ArrowLeft } from 'lucide-react'
 import { forgotPassword } from '@/api/auth.api'
-import { AuthField, PasswordField, FormAlert, SubmitButton, AuthHeading, authLink } from '@/components/auth/AuthFields'
+import { AuthField, FormAlert, SubmitButton, AuthHeading, authLink } from '@/components/auth/AuthFields'
 
 // ─── Schema ──────────────────────────────────────────────────────────────────
 

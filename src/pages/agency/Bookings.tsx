@@ -62,7 +62,7 @@ const STATUS_ACTIONS: Partial<Record<BookingStatus, StatusAction>> = {
 const CONFIRM_MESSAGES: Partial<Record<BookingStatus, { title: string; description: string }>> = {
   ['CONFIRMED']: {
     title: 'Confirm Booking',
-    description: 'Are you sure you want to confirm this booking? The client will be notified.',
+    description: 'Are you sure you want to confirm this booking? The guest will be notified.',
   },
   ['IN_PROGRESS']: {
     title: 'Start Booking',

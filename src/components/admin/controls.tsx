@@ -1,9 +1,6 @@
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 
-export const filterSelectClass =
-  'h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 min-w-[160px]'
-
 /** Switch with a visible On/Off word, so state is never colour alone. 44px touch target. */
 export function ToggleSwitch({
   checked,

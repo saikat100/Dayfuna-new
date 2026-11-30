@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import {
   Users,
   Building2,
@@ -225,7 +224,7 @@ export default function AdminDashboard() {
                     <tr className="border-b border-slate-100 text-left">
                       <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">#</th>
                       <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Listing</th>
-                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Client</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Guest</th>
                       <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Status</th>
                       <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Amount</th>
                     </tr>

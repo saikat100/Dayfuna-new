@@ -16,7 +16,6 @@ import { BookingCard } from '@/components/booking/BookingCard'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { getBookings } from '@/api/booking.api'
 import type { Booking } from '@/types'
-import { BookingStatus } from '@/types'
 import { formatDate, formatCurrency, cn } from '@/lib/utils'
 import { PageHeader } from '@/components/admin/PageHeader'
 

@@ -156,4 +156,3 @@ export function ServiceCard({ service, className, wide = false, paint = 'marigol
   )
 }
 
-export default ServiceCard

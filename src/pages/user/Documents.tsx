@@ -44,27 +44,21 @@ export default function Documents() {
   // The bookings list does not include documents, so load them per booking
   // (most recent 30 bookings) and flatten.
   const [allDocuments, setAllDocuments] = useState<Array<BookingDocument & { bookingNumber: string }>>([])
-  const [docsLoading, setDocsLoading] = useState(false)
   const bookingKey = bookings.map((b) => b.id).join(',')
 
   const loadDocuments = useCallback(async (list: Booking[]) => {
-    setDocsLoading(true)
-    try {
-      const recent = list.slice(0, 30)
-      const groups = await Promise.all(
-        recent.map(async (b) => {
-          try {
-            const docs = await getDocumentsByBooking(b.id)
-            return docs.map((doc) => ({ ...doc, bookingNumber: b.bookingNumber }))
-          } catch {
-            return []
-          }
-        })
-      )
-      setAllDocuments(groups.flat())
-    } finally {
-      setDocsLoading(false)
-    }
+    const recent = list.slice(0, 30)
+    const groups = await Promise.all(
+      recent.map(async (b) => {
+        try {
+          const docs = await getDocumentsByBooking(b.id)
+          return docs.map((doc) => ({ ...doc, bookingNumber: b.bookingNumber }))
+        } catch {
+          return []
+        }
+      })
+    )
+    setAllDocuments(groups.flat())
   }, [])
 
   useEffect(() => {
@@ -90,11 +84,6 @@ export default function Documents() {
     const file = e.dataTransfer.files?.[0]
     if (file) setSelectedFile(file)
   }
-
-  const { execute: refetchBookings } = useApi<{ data: Booking[] }>(
-    () => getBookings({ limit: 100 }),
-    { immediate: false }
-  )
 
   const handleUpload = useCallback(async () => {
     if (!selectedFile || !selectedBookingId) return

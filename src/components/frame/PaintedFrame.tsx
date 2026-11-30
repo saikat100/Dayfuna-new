@@ -10,7 +10,7 @@ const paintClass: Record<PlatePaint, string> = {
 }
 
 /** Small eight-petal rosette drawn as SVG. Used only at plate corners. */
-export function Rosette({ className }: { className?: string }) {
+function Rosette({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} focusable="false">
       <g fill="var(--line)">

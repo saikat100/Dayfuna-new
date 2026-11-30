@@ -28,10 +28,11 @@ export default function About() {
         before marking them as verified.
       </p>
 
-      <h2>What we are still building</h2>
+      <h2>What is not available yet</h2>
       <p>
-        Dayfuna is growing. Features such as picking check-in and check-out dates, guest counts and nightly
-        pricing are not available yet. We would rather tell you that plainly than pretend otherwise.
+        Hosts confirm each booking request themselves. Dayfuna does not take payment online and does not
+        refund automatically. Payment and cancellation are agreed with the host. We would rather tell you that
+        plainly than pretend otherwise.
       </p>
 
       <h2>Get in touch</h2>

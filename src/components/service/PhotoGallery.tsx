@@ -195,4 +195,3 @@ export function PhotoGallery({ photos, title, fallbackLetter = 'D' }: PhotoGalle
   )
 }
 
-export default PhotoGallery

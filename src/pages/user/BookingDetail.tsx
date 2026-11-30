@@ -23,7 +23,6 @@ import { getBookingById } from '@/api/booking.api'
 import type { Booking, BookingDocument } from '@/types'
 import { BookingStatus, PaymentStatus } from '@/types'
 import { formatDate, formatCurrency, cn } from '@/lib/utils'
-import apiClient from '@/api/client'
 import { uploadBookingDocument } from '@/api/document.api'
 import { StayDetails } from '@/components/booking/StaySummary'
 import { formatDay, locationLine, mapsUrl, CANCELLATION_LABEL, CANCELLATION_TEXT } from '@/lib/stay'
@@ -59,7 +58,6 @@ function StatusTimeline({ status }: { status: BookingStatus }) {
         {TIMELINE_STEPS.map((step, idx) => {
           const isDone = !isCancelled && idx < activeIdx
           const isCurrent = !isCancelled && idx === activeIdx
-          const isPending = isCancelled || idx > activeIdx
 
           return (
             <li key={step.status} className="flex-1 flex items-center" aria-current={isCurrent ? 'step' : undefined}>

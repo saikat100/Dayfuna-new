@@ -28,4 +28,3 @@ export function PageBand({ title, description, aside, className, children }: Pag
   )
 }
 
-export default PageBand

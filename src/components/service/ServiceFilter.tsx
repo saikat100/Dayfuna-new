@@ -307,4 +307,3 @@ export function ServiceFilter({ filters, onChange, onReset, categories }: Servic
   )
 }
 
-export default ServiceFilter

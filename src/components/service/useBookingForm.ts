@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext'
 import { addDays, isStay, isTravelPackage, nightsBetween, num, plural, quoteStay, todayISO } from '@/lib/stay'
 import type { Service, UnavailableRange } from '@/types'
 
-export type BookingKind = 'stay' | 'package' | 'legacy'
+type BookingKind = 'stay' | 'package' | 'legacy'
 
 /** All the state of the booking plate, shared by the desktop plate, the phone bar and the phone sheet. */
 export function useBookingForm(service: Service) {

@@ -27,4 +27,3 @@ export function InfoPage({ title, intro, notice, children }: InfoPageProps) {
   )
 }
 
-export default InfoPage
