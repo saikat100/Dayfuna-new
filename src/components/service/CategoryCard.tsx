@@ -1,20 +1,7 @@
 import { Link } from 'react-router-dom'
-import {
-  Home,
-  House,
-  Hotel,
-  Globe,
-  Languages,
-  GraduationCap,
-  Scale,
-  Plane,
-  Compass,
-  ShieldCheck,
-  Briefcase,
-  ArrowUpRight,
-} from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { LucideIcon } from 'lucide-react'
+import { PaintedFrame, type PlatePaint } from '@/components/frame/PaintedFrame'
 
 interface CategoryCardProps {
   category: {
@@ -25,177 +12,130 @@ interface CategoryCardProps {
     _count?: { services: number }
   }
   onClick?: () => void
+  tilt?: number
+  paint?: PlatePaint
+  swing?: boolean
+  delay?: number
+  className?: string
 }
 
-interface CategoryConfig {
-  Icon: LucideIcon
-  bg: string
-  iconBg: string
-  arrowBg: string
-  textColor: string
-  countColor: string
-  ring: string
+type Motif = 'apartment' | 'house' | 'hotel' | 'travel' | 'generic'
+
+export function motifFor(name: string, slug = ''): Motif {
+  const k = `${name} ${slug}`.toLowerCase()
+  if (k.includes('apartment')) return 'apartment'
+  if (k.includes('house')) return 'house'
+  if (k.includes('hotel')) return 'hotel'
+  if (k.includes('travel') || k.includes('package') || k.includes('tour')) return 'travel'
+  return 'generic'
 }
 
-const categoryConfigMap: Record<string, CategoryConfig> = {
-  'visa processing': {
-    Icon: Globe,
-    bg: 'bg-gradient-to-br from-indigo-50 to-indigo-100/70',
-    iconBg: 'bg-indigo-500 shadow-indigo-200',
-    arrowBg: 'bg-indigo-500',
-    textColor: 'text-indigo-900',
-    countColor: 'text-indigo-600',
-    ring: 'ring-indigo-200/80',
-  },
-  'apartment rental': {
-    Icon: Home,
-    bg: 'bg-gradient-to-br from-blue-50 to-blue-100/70',
-    iconBg: 'bg-blue-500 shadow-blue-200',
-    arrowBg: 'bg-blue-500',
-    textColor: 'text-blue-900',
-    countColor: 'text-blue-600',
-    ring: 'ring-blue-200/80',
-  },
-  'house rental': {
-    Icon: House,
-    bg: 'bg-gradient-to-br from-sky-50 to-sky-100/70',
-    iconBg: 'bg-sky-500 shadow-sky-200',
-    arrowBg: 'bg-sky-500',
-    textColor: 'text-sky-900',
-    countColor: 'text-sky-600',
-    ring: 'ring-sky-200/80',
-  },
-  'hotel booking': {
-    Icon: Hotel,
-    bg: 'bg-gradient-to-br from-violet-50 to-violet-100/70',
-    iconBg: 'bg-violet-500 shadow-violet-200',
-    arrowBg: 'bg-violet-500',
-    textColor: 'text-violet-900',
-    countColor: 'text-violet-600',
-    ring: 'ring-violet-200/80',
-  },
-  'university application': {
-    Icon: GraduationCap,
-    bg: 'bg-gradient-to-br from-emerald-50 to-emerald-100/70',
-    iconBg: 'bg-emerald-500 shadow-emerald-200',
-    arrowBg: 'bg-emerald-500',
-    textColor: 'text-emerald-900',
-    countColor: 'text-emerald-600',
-    ring: 'ring-emerald-200/80',
-  },
-  'legal support': {
-    Icon: Scale,
-    bg: 'bg-gradient-to-br from-amber-50 to-amber-100/70',
-    iconBg: 'bg-amber-500 shadow-amber-200',
-    arrowBg: 'bg-amber-500',
-    textColor: 'text-amber-900',
-    countColor: 'text-amber-600',
-    ring: 'ring-amber-200/80',
-  },
-  'travel packages': {
-    Icon: Plane,
-    bg: 'bg-gradient-to-br from-rose-50 to-rose-100/70',
-    iconBg: 'bg-rose-500 shadow-rose-200',
-    arrowBg: 'bg-rose-500',
-    textColor: 'text-rose-900',
-    countColor: 'text-rose-600',
-    ring: 'ring-rose-200/80',
-  },
-  'document translation': {
-    Icon: Languages,
-    bg: 'bg-gradient-to-br from-cyan-50 to-cyan-100/70',
-    iconBg: 'bg-cyan-500 shadow-cyan-200',
-    arrowBg: 'bg-cyan-500',
-    textColor: 'text-cyan-900',
-    countColor: 'text-cyan-600',
-    ring: 'ring-cyan-200/80',
-  },
-  'immigration consultation': {
-    Icon: Compass,
-    bg: 'bg-gradient-to-br from-purple-50 to-purple-100/70',
-    iconBg: 'bg-purple-500 shadow-purple-200',
-    arrowBg: 'bg-purple-500',
-    textColor: 'text-purple-900',
-    countColor: 'text-purple-600',
-    ring: 'ring-purple-200/80',
-  },
-  'health insurance': {
-    Icon: ShieldCheck,
-    bg: 'bg-gradient-to-br from-teal-50 to-teal-100/70',
-    iconBg: 'bg-teal-500 shadow-teal-200',
-    arrowBg: 'bg-teal-500',
-    textColor: 'text-teal-900',
-    countColor: 'text-teal-600',
-    ring: 'ring-teal-200/80',
-  },
+const paintFor: Record<Motif, PlatePaint> = {
+  apartment: 'marigold',
+  house: 'magenta',
+  hotel: 'parrot',
+  travel: 'teal',
+  generic: 'marigold',
 }
 
-const defaultConfig: CategoryConfig = {
-  Icon: Briefcase,
-  bg: 'bg-gradient-to-br from-slate-50 to-slate-100/70',
-  iconBg: 'bg-slate-500 shadow-slate-200',
-  arrowBg: 'bg-slate-500',
-  textColor: 'text-slate-900',
-  countColor: 'text-slate-500',
-  ring: 'ring-slate-200/80',
+/** Painted scenes authored for the plates. Flat enamel colors, no photos. */
+export function CategoryMotif({ motif, className }: { motif: Motif; className?: string }) {
+  return (
+    <svg viewBox="0 0 200 120" role="img" aria-hidden="true" className={className} focusable="false">
+      <rect width="200" height="120" fill="#c9ebe6" />
+      <circle cx="162" cy="30" r="15" fill="#ffc21a" />
+      <path d="M0 104h200v16H0z" fill="#3db52e" />
+      {motif === 'apartment' && (
+        <g>
+          <rect x="52" y="22" width="68" height="82" fill="#d4146e" />
+          <rect x="120" y="46" width="34" height="58" fill="#0f6f68" />
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2].map((c) => (
+              <rect key={`${r}${c}`} x={60 + c * 20} y={30 + r * 18} width="12" height="11" fill="#ffecb3" />
+            ))
+          )}
+          {[0, 1, 2].map((r) => (
+            <rect key={`b${r}`} x="130" y={54 + r * 16} width="14" height="9" fill="#ffecb3" />
+          ))}
+          <rect x="80" y="86" width="12" height="18" fill="#063533" />
+        </g>
+      )}
+      {motif === 'house' && (
+        <g>
+          <path d="M50 58 100 20l50 38z" fill="#d4146e" />
+          <rect x="60" y="58" width="80" height="46" fill="#ffecb3" />
+          <rect x="92" y="74" width="16" height="30" fill="#0f6f68" />
+          <rect x="68" y="68" width="16" height="14" fill="#34a498" />
+          <rect x="116" y="68" width="16" height="14" fill="#34a498" />
+          <rect x="120" y="24" width="10" height="20" fill="#8f0c4a" />
+        </g>
+      )}
+      {motif === 'hotel' && (
+        <g>
+          <rect x="62" y="18" width="76" height="86" fill="#0f6f68" />
+          <rect x="52" y="12" width="96" height="10" fill="#ffc21a" />
+          {[0, 1, 2, 3].map((r) =>
+            [0, 1, 2].map((c) => (
+              <rect key={`${r}${c}`} x={72 + c * 20} y={30 + r * 17} width="12" height="10" fill={(r + c) % 2 ? '#ffecb3' : '#ffc21a'} />
+            ))
+          )}
+          <path d="M88 104V88a12 12 0 0 1 24 0v16z" fill="#d4146e" />
+        </g>
+      )}
+      {motif === 'travel' && (
+        <g>
+          <path d="M0 104 52 60l34 30 36-48 78 62z" fill="#0f6f68" />
+          <path d="M122 42l16 20-8 3z" fill="#fff" />
+          <g transform="translate(70 24) rotate(-18)">
+            <path d="M0 8h44l10-8 6 2-6 8 6 8-6 2-10-8H0z" fill="#d4146e" />
+            <path d="M16 8 6-6l6-1 16 15z" fill="#8f0c4a" />
+          </g>
+        </g>
+      )}
+      {motif === 'generic' && (
+        <g>
+          <rect x="70" y="40" width="60" height="64" rx="6" fill="#d4146e" />
+          <rect x="84" y="28" width="32" height="14" rx="4" fill="none" stroke="#8f0c4a" strokeWidth="5" />
+          <rect x="70" y="60" width="60" height="8" fill="#ffc21a" />
+        </g>
+      )}
+    </svg>
+  )
 }
 
-function getCategoryConfig(name: string): CategoryConfig {
-  const key = name.toLowerCase().trim()
-  return categoryConfigMap[key] ?? defaultConfig
-}
-
-export function CategoryCard({ category, onClick }: CategoryCardProps) {
-  const { Icon, bg, iconBg, arrowBg, textColor, countColor, ring } = getCategoryConfig(category.name)
-  const serviceCount = category._count?.services ?? 0
+export function CategoryCard({ category, onClick, tilt = 0, paint, swing, delay, className }: CategoryCardProps) {
+  const motif = motifFor(category.name, category.slug)
+  const count = category._count?.services
 
   return (
     <Link
       to={category.id ? `/services?categoryId=${category.id}` : '/services'}
       onClick={onClick}
-      className="block group"
+      className={cn('block group', className)}
     >
-      <div
-        className={cn(
-          'relative rounded-2xl border border-white/80 p-5 cursor-pointer',
-          'ring-1 ring-inset transition-all duration-300',
-          'hover:shadow-xl hover:-translate-y-1.5 hover:border-transparent',
-          bg,
-          ring,
-        )}
+      <PaintedFrame
+        compact
+        paint={paint ?? paintFor[motif]}
+        tilt={tilt}
+        swing={swing}
+        delay={delay}
+        className="plate-link"
       >
-        {/* Colored icon */}
-        <div
-          className={cn(
-            'w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-md',
-            iconBg,
-          )}
-        >
-          <Icon className="w-7 h-7 text-white" />
+        <CategoryMotif motif={motif} className="w-full h-auto block" />
+        <div className="px-4 py-3 flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-display font-bold text-slate-900 text-lg leading-tight">{category.name}</p>
+            {typeof count === 'number' && (
+              <p className="text-xs font-medium text-slate-600 mt-0.5">
+                {count} {count === 1 ? 'listing' : 'listings'}
+              </p>
+            )}
+          </div>
+          <span className="flex-shrink-0 w-8 h-8 rounded-full bg-marigold-400 text-teal-950 flex items-center justify-center group-hover:bg-marigold-300">
+            <ArrowUpRight className="w-4 h-4" />
+          </span>
         </div>
-
-        {/* Name */}
-        <p className={cn('font-bold text-sm leading-snug mb-1', textColor)}>
-          {category.name}
-        </p>
-
-        {/* Service count */}
-        <p className={cn('text-xs font-medium', countColor)}>
-          {serviceCount} {serviceCount === 1 ? 'service' : 'services'}
-        </p>
-
-        {/* Arrow on hover */}
-        <div
-          className={cn(
-            'absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center',
-            'opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0',
-            'transition-all duration-200',
-            arrowBg,
-          )}
-        >
-          <ArrowUpRight className="w-3.5 h-3.5 text-white" />
-        </div>
-      </div>
+      </PaintedFrame>
     </Link>
   )
 }

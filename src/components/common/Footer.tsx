@@ -49,23 +49,24 @@ export default function Footer() {
   const categories = Array.isArray(categoriesData) ? categoriesData : []
 
   return (
-    <footer className="bg-slate-900 text-slate-300">
+    <footer className="bg-teal-950 text-teal-100">
+      <div className="bunting" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         {/* Top grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-700">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 pb-12 border-b border-teal-800">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
-            <Link to="/" className="inline-flex items-center bg-white rounded-lg px-3 py-1.5 mb-3 shadow-sm">
+            <Link to="/" className="inline-flex items-center bg-white rounded-xl px-3 py-1.5 mb-3 ring-2 ring-marigold-400/80">
               <img src={logo} alt="Dayfuna" className="h-8 w-auto" />
             </Link>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-[220px]">
+            <p className="text-sm text-teal-100 leading-relaxed max-w-[220px]">
               Your trusted marketplace for apartments, houses, hotels and travel packages.
             </p>
           </div>
 
           {/* Services */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-display text-base font-bold text-marigold-300 mb-4">
               Services
             </h3>
             <ul className="space-y-2.5">
@@ -73,7 +74,7 @@ export default function Footer() {
                 <li key={cat.id}>
                   <Link
                     to={`/services?categoryId=${cat.id}`}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-teal-100 hover:text-marigold-300 transition-colors"
                   >
                     {cat.name}
                   </Link>
@@ -84,7 +85,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-display text-base font-bold text-marigold-300 mb-4">
               Company
             </h3>
             <ul className="space-y-2.5">
@@ -92,7 +93,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-teal-100 hover:text-marigold-300 transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -103,7 +104,7 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-display text-base font-bold text-marigold-300 mb-4">
               Support
             </h3>
             <ul className="space-y-2.5">
@@ -111,7 +112,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-teal-100 hover:text-marigold-300 transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -119,7 +120,7 @@ export default function Footer() {
               ))}
             </ul>
 
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4 mt-8">
+            <h3 className="font-display text-base font-bold text-marigold-300 mb-4 mt-8">
               Legal
             </h3>
             <ul className="space-y-2.5">
@@ -127,7 +128,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     to={link.href}
-                    className="text-sm text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="text-sm text-teal-100 hover:text-marigold-300 transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -139,7 +140,7 @@ export default function Footer() {
 
         {/* Bottom row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-slate-500 order-2 sm:order-1">
+          <p className="text-sm text-teal-200 order-2 sm:order-1">
             &copy; 2024 Dayfuna. All rights reserved.
           </p>
           <div className="flex items-center gap-3 order-1 sm:order-2">
@@ -147,7 +148,7 @@ export default function Footer() {
               href="https://linkedin.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all"
+              className="w-9 h-9 rounded-lg bg-teal-800 flex items-center justify-center text-teal-100 hover:bg-marigold-400 hover:text-teal-950 transition-all"
               aria-label="LinkedIn"
             >
               <LinkedInIcon className="w-4 h-4" />
@@ -156,7 +157,7 @@ export default function Footer() {
               href="https://twitter.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all"
+              className="w-9 h-9 rounded-lg bg-teal-800 flex items-center justify-center text-teal-100 hover:bg-marigold-400 hover:text-teal-950 transition-all"
               aria-label="Twitter"
             >
               <TwitterXIcon className="w-4 h-4" />
@@ -165,7 +166,7 @@ export default function Footer() {
               href="https://facebook.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-indigo-600 hover:text-white transition-all"
+              className="w-9 h-9 rounded-lg bg-teal-800 flex items-center justify-center text-teal-100 hover:bg-marigold-400 hover:text-teal-950 transition-all"
               aria-label="Facebook"
             >
               <FacebookIcon className="w-4 h-4" />

@@ -27,7 +27,7 @@ export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
           className="h-full w-full object-cover"
         />
       )}
-      <RadixAvatar.Fallback className="flex h-full w-full items-center justify-center bg-indigo-100 font-semibold text-indigo-700">
+      <RadixAvatar.Fallback className="flex h-full w-full items-center justify-center bg-marigold-200 font-bold text-teal-900">
         {initials}
       </RadixAvatar.Fallback>
     </RadixAvatar.Root>

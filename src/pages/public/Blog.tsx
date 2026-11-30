@@ -55,7 +55,7 @@ function BlogCard({ post }: { post: BlogPost }) {
   const date = post.publishedAt ?? post.createdAt
 
   return (
-    <article className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-md transition-shadow group flex flex-col">
+    <article className="bg-white rounded-xl border-2 border-marigold-300 overflow-hidden hover:shadow-elevated transition-shadow group flex flex-col">
       {/* Thumbnail */}
       {post.thumbnail ? (
         <img
@@ -71,16 +71,16 @@ function BlogCard({ post }: { post: BlogPost }) {
 
       {/* Body */}
       <div className="p-5 flex flex-col flex-1 gap-3">
-        <h2 className="text-base font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
+        <h2 className="text-base font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700 transition-colors">
           {post.title}
         </h2>
 
         {post.excerpt && (
-          <p className="text-sm text-slate-500 line-clamp-3 flex-1">{post.excerpt}</p>
+          <p className="text-sm text-slate-700 line-clamp-3 flex-1">{post.excerpt}</p>
         )}
 
         {/* Meta */}
-        <div className="flex items-center justify-between text-xs text-slate-400 mt-auto pt-2 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs text-slate-600 mt-auto pt-2 border-t border-slate-100">
           <div className="flex items-center gap-1.5">
             {post.author?.avatar ? (
               <img
@@ -111,7 +111,7 @@ function BlogCard({ post }: { post: BlogPost }) {
         {/* Read More */}
         <Link
           to={`/blog/${post.slug}`}
-          className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+          className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-900 transition-colors"
         >
           Read More <ArrowRight className="w-3.5 h-3.5" />
         </Link>
@@ -137,10 +137,10 @@ export default function Blog() {
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
       {/* Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Blog</h1>
-          <p className="text-slate-500 max-w-xl mx-auto text-base">
+      <div className="bg-teal-900 border-b-4 border-marigold-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <h1 className="font-display text-4xl md:text-5xl font-extrabold text-marigold-400 mb-3">Blog</h1>
+          <p className="text-teal-100 max-w-xl text-base">
             Articles, guides, and updates from the Dayfuna team.
           </p>
         </div>

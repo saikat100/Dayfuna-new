@@ -230,10 +230,10 @@ export default function Services() {
   return (
     <div className="min-h-screen bg-slate-50 pt-20">
       {/* Page Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">All Services</h1>
-          <p className="text-slate-500">
+      <div className="bg-teal-900 border-b-4 border-marigold-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h1 className="font-display text-4xl md:text-5xl font-extrabold text-marigold-400 mb-2">All Services</h1>
+          <p className="text-teal-100">
             {servicesLoading ? 'Loading...' : `${meta.total} services available`}
           </p>
         </div>

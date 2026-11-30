@@ -45,19 +45,19 @@ export default function Sidebar({
   }
 
   const sidebarContent = (
-    <div className={cn('flex flex-col h-full', dark ? 'bg-slate-900' : 'bg-white border-r border-slate-100')}>
+    <div className={cn('flex flex-col h-full', dark ? 'bg-teal-950' : 'bg-white border-r border-slate-200')}>
 
       {/* Brand */}
       <div className={cn(
         'flex items-center justify-between px-4 h-16 flex-shrink-0',
-        dark ? 'border-b border-slate-800' : 'border-b border-slate-100'
+        dark ? 'border-b border-teal-800' : 'border-b border-slate-200'
       )}>
         {!collapsed && (
           <Link
             to="/"
             className={cn(
               'inline-flex items-center',
-              dark && 'bg-white rounded-lg px-2.5 py-1 shadow-sm'
+              dark && 'bg-white rounded-xl px-2.5 py-1 ring-2 ring-marigold-400/80'
             )}
           >
             <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
@@ -67,8 +67,8 @@ export default function Sidebar({
           className={cn(
             'lg:hidden p-1.5 rounded-lg transition-colors',
             dark
-              ? 'text-slate-400 hover:text-white hover:bg-slate-800'
-              : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+              ? 'text-teal-200 hover:text-white hover:bg-teal-800'
+              : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
           )}
           onClick={onMobileClose}
           aria-label="Close sidebar"
@@ -92,10 +92,10 @@ export default function Sidebar({
                     'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150',
                     active
                       ? dark
-                        ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'bg-indigo-50 text-indigo-700'
+                        ? 'bg-marigold-400 text-teal-950 font-bold'
+                        : 'bg-teal-50 text-teal-800 font-bold'
                       : dark
-                        ? 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        ? 'text-teal-100 hover:text-white hover:bg-teal-800'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   )}
                 >
@@ -104,7 +104,7 @@ export default function Sidebar({
                     <>
                       <span className="flex-1 truncate">{item.label}</span>
                       {item.badge !== undefined && item.badge > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-indigo-600 text-white">
+                        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-magenta-600 text-white">
                           {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       )}
@@ -119,8 +119,8 @@ export default function Sidebar({
 
       {/* Footer */}
       {!collapsed && (
-        <div className={cn('px-4 py-3 border-t', dark ? 'border-slate-800' : 'border-slate-100')}>
-          <p className={cn('text-xs', dark ? 'text-slate-600' : 'text-slate-400')}>© 2024 Dayfuna</p>
+        <div className={cn('px-4 py-3 border-t', dark ? 'border-teal-800' : 'border-slate-200')}>
+          <p className={cn('text-xs', dark ? 'text-teal-200' : 'text-slate-500')}>© 2024 Dayfuna</p>
         </div>
       )}
     </div>
@@ -131,7 +131,7 @@ export default function Sidebar({
       {mobileOpen && (
         <div
           ref={overlayRef}
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-teal-950/60 lg:hidden"
           onClick={onMobileClose}
           aria-hidden="true"
         />

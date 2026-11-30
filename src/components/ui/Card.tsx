@@ -9,9 +9,9 @@ export function Card({ className, children, accent = false, hover = false, ...pr
   return (
     <div
       className={cn(
-        'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden',
-        accent && 'border-t-2 border-t-indigo-500',
-        hover && 'transition-shadow hover:shadow-md hover:-translate-y-0.5 transition-transform duration-200',
+        'bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden',
+        accent && 'ring-2 ring-marigold-400/70',
+        hover && 'transition-[box-shadow,transform] duration-200 hover:shadow-elevated hover:-translate-y-0.5',
         className
       )}
       {...props}

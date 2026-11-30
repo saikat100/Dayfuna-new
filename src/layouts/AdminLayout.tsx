@@ -52,14 +52,14 @@ function DarkSidebar({
   }
 
   const content = (
-    <div className="flex flex-col h-full bg-slate-900">
+    <div className="flex flex-col h-full bg-teal-950">
       {/* Sidebar header */}
-      <div className="flex items-center justify-between px-4 h-16 border-b border-slate-700 flex-shrink-0">
+      <div className="flex items-center justify-between px-4 h-16 border-b border-teal-800 flex-shrink-0">
         <Link to="/admin" className="inline-flex items-center bg-white rounded-lg px-2.5 py-1 shadow-sm">
           <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
         </Link>
         <button
-          className="lg:hidden p-1 rounded-md text-slate-400 hover:text-slate-200"
+          className="lg:hidden p-1 rounded-md text-teal-200 hover:text-slate-200"
           onClick={onClose}
           aria-label="Close sidebar"
         >
@@ -80,8 +80,8 @@ function DarkSidebar({
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
                     active
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                      ? 'bg-marigold-400 text-teal-950 font-bold'
+                      : 'text-teal-100 hover:bg-teal-800 hover:text-white'
                   }`}
                 >
                   <Icon size={20} className="flex-shrink-0" />
@@ -157,9 +157,9 @@ export default function AdminLayout() {
 
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Header */}
-        <header className="sticky top-0 z-10 bg-slate-900 border-b border-slate-700 h-16 flex items-center gap-4 px-4 sm:px-6">
+        <header className="sticky top-0 z-10 bg-teal-950 border-b-[3px] border-marigold-400 h-16 flex items-center gap-4 px-4 sm:px-6">
           <button
-            className="lg:hidden p-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="lg:hidden p-2 rounded-md text-teal-100 hover:bg-teal-800 hover:text-white transition-colors"
             onClick={() => setMobileOpen(true)}
             aria-label="Open sidebar"
           >
@@ -167,17 +167,17 @@ export default function AdminLayout() {
           </button>
 
           {/* Title / breadcrumb */}
-          <div className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-slate-400">
+          <div className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-teal-200">
             <span className="text-white font-semibold text-base mr-2">Admin Panel</span>
-            {breadcrumbs.length > 0 && <span className="text-slate-600">/</span>}
+            {breadcrumbs.length > 0 && <span className="text-teal-400">/</span>}
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-1.5">
-                {idx > 0 && <span className="text-slate-600">/</span>}
+                {idx > 0 && <span className="text-teal-400">/</span>}
                 <span
                   className={
                     idx === breadcrumbs.length - 1
-                      ? 'text-slate-200 font-medium'
-                      : 'text-slate-400'
+                      ? 'text-white font-medium'
+                      : 'text-teal-200'
                   }
                 >
                   {crumb}
@@ -187,23 +187,23 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
-            <button className="relative p-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+            <button className="relative p-2 rounded-md text-teal-100 hover:bg-teal-800 hover:text-white transition-colors">
               <Bell size={20} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600" />
             </button>
 
             <div ref={dropdownRef} className="relative">
               <button
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-800 transition-colors"
+                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-teal-800 transition-colors"
                 onClick={() => setDropdownOpen((o) => !o)}
               >
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-marigold-400 text-teal-950 text-xs font-bold">
                   {initials}
                 </span>
                 <span className="hidden sm:block text-sm font-medium text-slate-200 max-w-[120px] truncate">
                   {user?.name ?? 'Admin'}
                 </span>
-                <ChevronDown size={16} className="text-slate-400" />
+                <ChevronDown size={16} className="text-teal-200" />
               </button>
 
               {dropdownOpen && (

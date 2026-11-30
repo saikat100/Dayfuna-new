@@ -60,7 +60,7 @@ export function Modal({
       {/* Backdrop */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-teal-950/60"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -68,7 +68,7 @@ export function Modal({
       {/* Panel */}
       <div
         className={cn(
-          'relative z-10 w-full bg-white rounded-xl shadow-xl border border-slate-200',
+          'relative z-10 w-full bg-white rounded-2xl shadow-modal border-4 border-marigold-400 ring-1 ring-magenta-500/60',
           sizeMap[size],
           className
         )}
@@ -81,7 +81,7 @@ export function Modal({
                 {title && (
                   <h2
                     id="modal-title"
-                    className="text-base font-semibold text-slate-900 leading-tight"
+                    className="font-display text-lg font-bold text-slate-900 leading-tight"
                   >
                     {title}
                   </h2>

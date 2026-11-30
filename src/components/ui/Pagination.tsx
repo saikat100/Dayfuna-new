@@ -41,7 +41,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
             className={cn(
               'flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors',
               page === currentPage
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-marigold-400 text-teal-950 border border-marigold-600/60 font-bold shadow-card'
                 : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
             )}
           >

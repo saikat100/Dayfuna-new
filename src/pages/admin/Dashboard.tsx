@@ -107,7 +107,7 @@ export default function AdminDashboard() {
           dataKey="users"
           xKey="month"
           title="User Growth"
-          color="#4f46e5"
+          color="#0f6f68"
         />
         <RevenueChart
           data={loading ? [] : revenueChart}

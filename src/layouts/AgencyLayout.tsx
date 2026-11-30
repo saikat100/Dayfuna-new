@@ -98,7 +98,7 @@ export default function AgencyLayout() {
           <div className="flex items-center gap-3 ml-auto">
             <button className="relative p-2 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
               <Bell size={20} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600" />
             </button>
 
             <div ref={dropdownRef} className="relative">
@@ -106,7 +106,7 @@ export default function AgencyLayout() {
                 className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
                 onClick={() => setDropdownOpen((o) => !o)}
               >
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-semibold">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-teal-700 text-white text-xs font-semibold">
                   {initials}
                 </span>
                 <span className="hidden sm:block text-sm font-medium text-slate-700 max-w-[120px] truncate">
@@ -116,7 +116,7 @@ export default function AgencyLayout() {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50">
+                <div className="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-xl shadow-elevated py-1 z-50">
                   <Link
                     to="/agency/profile"
                     className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"

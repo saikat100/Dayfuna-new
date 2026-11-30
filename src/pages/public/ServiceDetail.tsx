@@ -96,7 +96,7 @@ function ReviewItem({ review }: { review: Review }) {
   return (
     <div className="border-b border-slate-100 last:border-0 py-5">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 overflow-hidden">
+        <div className="w-10 h-10 rounded-full bg-teal-700 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 overflow-hidden">
           {review.user?.avatar ? (
             <img src={review.user.avatar} alt={review.user.name} className="w-full h-full object-cover" />
           ) : (
@@ -220,8 +220,8 @@ export default function ServiceDetail() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center">
-                  <span className="text-indigo-300 text-7xl font-bold select-none">
+                <div className="w-full h-full bg-teal-100 flex items-center justify-center">
+                  <span className="text-teal-700 font-display text-7xl font-extrabold select-none">
                     {service.agency?.name?.charAt(0).toUpperCase() ?? 'S'}
                   </span>
                 </div>
@@ -234,7 +234,7 @@ export default function ServiceDetail() {
                 {service.isFeatured && <Badge variant="indigo">Featured</Badge>}
                 {service.category && <Badge variant="default">{service.category.name}</Badge>}
               </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-slate-900 leading-snug">
+              <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 leading-snug">
                 {service.title}
               </h1>
             </div>

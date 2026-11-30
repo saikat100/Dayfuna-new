@@ -17,7 +17,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={textareaId}
-            className="block text-sm font-medium text-slate-700 mb-1.5"
+            className="block text-sm font-medium text-slate-800 mb-1.5"
           >
             {label}
           </label>
@@ -27,8 +27,8 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={textareaId}
           rows={rows}
           className={cn(
-            'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition-all duration-150 resize-y',
-            'focus:ring-2 focus:ring-indigo-500 focus:border-transparent',
+            'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition-all duration-150 resize-y',
+            'focus:ring-2 focus:ring-teal-500 focus:border-teal-500',
             'placeholder:text-slate-400 bg-white text-slate-900',
             'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50',
             error && 'border-red-400 focus:ring-red-400',
@@ -37,7 +37,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           {...props}
         />
         {error && (
-          <p className="mt-1 text-xs text-red-500">{error}</p>
+          <p className="mt-1 text-xs text-red-600">{error}</p>
         )}
         {!error && helperText && (
           <p className="mt-1 text-xs text-slate-500">{helperText}</p>

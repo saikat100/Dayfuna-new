@@ -14,13 +14,13 @@ interface BookingStatusChartProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDING: '#f59e0b',
-  CONFIRMED: '#3b82f6',
-  IN_PROGRESS: '#4f46e5',
-  COMPLETED: '#10b981',
-  CANCELLED: '#ef4444',
-  REJECTED: '#94a3b8',
-  REFUNDED: '#94a3b8',
+  PENDING: '#f5a800',
+  CONFIRMED: '#1b8a7f',
+  IN_PROGRESS: '#d4146e',
+  COMPLETED: '#2a9420',
+  CANCELLED: '#e24a2e',
+  REJECTED: '#809898',
+  REFUNDED: '#435959',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -72,7 +72,7 @@ function CenterLabel({ cx = 0, cy = 0, total }: CenterLabelProps) {
         textAnchor="middle"
         dominantBaseline="middle"
         className="fill-slate-900 text-2xl font-bold"
-        style={{ fontSize: 24, fontWeight: 700, fill: '#0f172a' }}
+        style={{ fontSize: 24, fontWeight: 700, fill: '#112627' }}
       >
         {total}
       </text>
@@ -81,7 +81,7 @@ function CenterLabel({ cx = 0, cy = 0, total }: CenterLabelProps) {
         y={cy + 16}
         textAnchor="middle"
         dominantBaseline="middle"
-        style={{ fontSize: 12, fill: '#64748b' }}
+        style={{ fontSize: 12, fill: '#435959' }}
       >
         Total
       </text>
@@ -98,7 +98,7 @@ export function BookingStatusChart({
   const chartData = data.map((d) => ({
     ...d,
     name: STATUS_LABELS[d.status] ?? d.status,
-    fill: STATUS_COLORS[d.status] ?? '#94a3b8',
+    fill: STATUS_COLORS[d.status] ?? '#809898',
   }))
 
   return (
@@ -125,7 +125,7 @@ export function BookingStatusChart({
             </Pie>
             <Tooltip content={<CustomTooltip />} />
             <Legend
-              wrapperStyle={{ fontSize: 12, color: '#64748b', paddingTop: 8 }}
+              wrapperStyle={{ fontSize: 12, color: '#435959', paddingTop: 8 }}
               iconType="circle"
               iconSize={8}
             />

@@ -21,7 +21,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-medium text-slate-700 mb-1.5"
+            className="block text-sm font-medium text-slate-800 mb-1.5"
           >
             {label}
           </label>
@@ -36,8 +36,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={cn(
-              'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition-all duration-150',
-              'focus:ring-2 focus:ring-indigo-500 focus:border-transparent',
+              'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition-all duration-150',
+              'focus:ring-2 focus:ring-teal-500 focus:border-teal-500',
               'placeholder:text-slate-400 bg-white text-slate-900',
               'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50',
               leftIcon && 'pl-9',
@@ -54,7 +54,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p className="mt-1 text-xs text-red-500">{error}</p>
+          <p className="mt-1 text-xs text-red-600">{error}</p>
         )}
         {!error && helperText && (
           <p className="mt-1 text-xs text-slate-500">{helperText}</p>

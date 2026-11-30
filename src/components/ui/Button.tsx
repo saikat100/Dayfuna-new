@@ -5,42 +5,41 @@ import { forwardRef } from 'react'
 
 const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold',
+    'inline-flex items-center justify-center gap-2 rounded-xl font-bold',
     'transition-all duration-200 select-none',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-magenta-500',
     'disabled:opacity-50 disabled:pointer-events-none',
     'active:scale-[0.97]',
   ].join(' '),
   {
     variants: {
       variant: {
-        // ── Primary ─────────────────────────────────────────────────────
+        // ── Primary: marigold enamel ────────────────────────────────────
         default: [
-          'bg-gradient-to-b from-indigo-500 to-indigo-700 text-white',
-          'shadow-md shadow-indigo-200',
-          'hover:from-indigo-600 hover:to-indigo-800 hover:shadow-lg hover:shadow-indigo-200',
-          'border border-indigo-700/30',
+          'bg-marigold-400 text-teal-950',
+          'border border-marigold-600/60',
+          'shadow-[0_6px_12px_-4px_rgb(179_111_0/0.45),inset_0_1px_0_rgb(255_255_255/0.55)]',
+          'hover:bg-marigold-300 hover:shadow-[0_8px_16px_-4px_rgb(179_111_0/0.5),inset_0_1px_0_rgb(255_255_255/0.6)]',
         ].join(' '),
 
         // ── Secondary ───────────────────────────────────────────────────
         secondary: [
-          'bg-slate-100 text-slate-700',
-          'border border-slate-200',
-          'hover:bg-slate-200 hover:text-slate-900',
+          'bg-teal-50 text-teal-800',
+          'border border-teal-200',
+          'hover:bg-teal-100 hover:text-teal-900',
         ].join(' '),
 
         // ── Outline ─────────────────────────────────────────────────────
         outline: [
-          'bg-white text-indigo-600',
-          'border-2 border-indigo-200',
-          'hover:bg-indigo-50 hover:border-indigo-400',
-          'shadow-sm',
+          'bg-white text-teal-700',
+          'border-2 border-teal-600/40',
+          'hover:bg-teal-50 hover:border-teal-600',
         ].join(' '),
 
         // ── Ghost ───────────────────────────────────────────────────────
         ghost: [
-          'text-indigo-600 bg-transparent',
-          'hover:bg-indigo-50',
+          'text-teal-700 bg-transparent',
+          'hover:bg-teal-50',
         ].join(' '),
 
         // ── Ghost Neutral ───────────────────────────────────────────────
@@ -51,30 +50,29 @@ const buttonVariants = cva(
 
         // ── Destructive ─────────────────────────────────────────────────
         destructive: [
-          'bg-gradient-to-b from-red-500 to-red-700 text-white',
-          'shadow-md shadow-red-200',
-          'hover:from-red-600 hover:to-red-800',
-          'border border-red-700/30',
+          'bg-red-600 text-white',
+          'border border-red-700/40',
+          'shadow-[0_6px_12px_-4px_rgb(165_44_23/0.4)]',
+          'hover:bg-red-700',
         ].join(' '),
 
         // ── Success ─────────────────────────────────────────────────────
         success: [
-          'bg-gradient-to-b from-emerald-500 to-emerald-700 text-white',
-          'shadow-md shadow-emerald-200',
-          'hover:from-emerald-600 hover:to-emerald-800',
-          'border border-emerald-700/30',
+          'bg-parrot-700 text-white',
+          'border border-parrot-800/40',
+          'shadow-[0_6px_12px_-4px_rgb(31_114_25/0.4)]',
+          'hover:bg-parrot-800',
         ].join(' '),
 
         // ── Warning ─────────────────────────────────────────────────────
         warning: [
-          'bg-gradient-to-b from-amber-400 to-amber-600 text-white',
-          'shadow-md shadow-amber-200',
-          'hover:from-amber-500 hover:to-amber-700',
-          'border border-amber-600/30',
+          'bg-marigold-200 text-marigold-900',
+          'border border-marigold-500/50',
+          'hover:bg-marigold-300',
         ].join(' '),
 
         // ── Link ────────────────────────────────────────────────────────
-        link: 'text-indigo-600 underline-offset-4 hover:underline p-0 h-auto',
+        link: 'text-teal-700 underline-offset-4 hover:underline p-0 h-auto',
       },
       size: {
         xs:   'h-7  px-2.5 text-xs  gap-1',
