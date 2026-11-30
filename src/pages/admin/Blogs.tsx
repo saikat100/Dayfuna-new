@@ -6,6 +6,7 @@ import { Plus, BookOpen, Edit2, Trash2, Eye, EyeOff } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { usePagination } from '@/hooks/usePagination'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { PaginationBar } from '@/components/admin/controls'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -116,14 +117,14 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
     <Modal
       open={open}
       onClose={onClose}
-      title={isEdit ? 'Edit Blog Post' : 'New Blog Post'}
+      title={isEdit ? 'Edit Blog Post' : 'New blog post'}
       size="lg"
       className="max-w-2xl"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           label="Title"
-          placeholder="Enter post title…"
+          placeholder="e.g. Three quiet weekends near Sylhet"
           error={errors.title?.message}
           {...register('title')}
         />
@@ -138,7 +139,7 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
 
         <Textarea
           label="Content"
-          placeholder="Write your post content…"
+          placeholder="Write about a place to stay, a trip, or travel tips"
           rows={10}
           className="resize-y"
           error={errors.content?.message}
@@ -153,17 +154,18 @@ function BlogFormModal({ open, onClose, onSaved, editBlog }: BlogFormModalProps)
         />
 
         <div className="w-full">
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+          <label htmlFor="blog-status" className="block text-sm font-medium text-slate-800 mb-1.5">Status</label>
           <select
+            id="blog-status"
             {...register('status')}
-            className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
           >
             <option value={'DRAFT'}>Draft</option>
             <option value={'PUBLISHED'}>Published</option>
             <option value={'ARCHIVED'}>Archived</option>
           </select>
           {errors.status && (
-            <p className="mt-1 text-xs text-red-500">{errors.status.message}</p>
+            <p role="alert" className="mt-1 text-xs text-red-700">{errors.status.message}</p>
           )}
         </div>
 
@@ -245,7 +247,8 @@ export default function AdminBlogs() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Blog Posts"
+        title="Blog posts"
+        description="Travel and stay stories shown on the public blog"
         action={{ label: 'New Post', onClick: openCreate, icon: Plus }}
       />
 
@@ -271,21 +274,21 @@ export default function AdminBlogs() {
           ) : blogs.length === 0 ? (
             <div className="py-16 text-center">
               <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No blog posts yet.</p>
+              <p className="text-slate-700 text-sm">No blog posts yet.</p>
               <Button size="sm" className="mt-4" onClick={openCreate} leftIcon={<Plus className="w-4 h-4" />}>
                 Create your first post
               </Button>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Author</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Published</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-teal-900/15 text-left bg-teal-50">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Title</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Status</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Author</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Published</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -315,7 +318,7 @@ export default function AdminBlogs() {
                       <td className="px-5 py-3.5 text-slate-600 text-xs">
                         {blog.author?.name ?? '—'}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
+                      <td className="px-5 py-3.5 text-slate-600 whitespace-nowrap text-xs">
                         {blog.publishedAt ? formatDate(blog.publishedAt) : '—'}
                       </td>
                       <td className="px-5 py-3.5">
@@ -324,7 +327,8 @@ export default function AdminBlogs() {
                             size="sm"
                             variant="ghost"
                             onClick={() => openEdit(blog)}
-                            leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                            aria-label={`Edit ${blog.title}`}
+                            leftIcon={<Edit2 className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Edit
                           </Button>
@@ -332,10 +336,11 @@ export default function AdminBlogs() {
                             size="sm"
                             variant={blog.status === 'PUBLISHED' ? 'outline' : 'secondary'}
                             onClick={() => handleTogglePublish(blog)}
+                            aria-label={`${blog.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'} ${blog.title}`}
                             isLoading={actionLoading === blog.id}
                             leftIcon={
                               blog.status === 'PUBLISHED' ? (
-                                <EyeOff className="w-3.5 h-3.5" />
+                                <EyeOff className="min-h-[44px] w-3.5 h-3.5" />
                               ) : (
                                 <Eye className="w-3.5 h-3.5" />
                               )
@@ -347,8 +352,9 @@ export default function AdminBlogs() {
                             size="sm"
                             variant="ghost"
                             onClick={() => setDeleteTarget(blog)}
-                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-500" />}
-                            className="text-red-600 hover:bg-red-50"
+                            aria-label={`Delete ${blog.title}`}
+                            leftIcon={<Trash2 className="min-h-[44px] w-3.5 h-3.5 text-red-500" />}
+                            className="text-red-700 hover:bg-red-50"
                           >
                             Delete
                           </Button>
@@ -363,32 +369,7 @@ export default function AdminBlogs() {
         </CardBody>
       </Card>
 
-      {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
-            Page {pagination.page} of {pagination.totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.prevPage}
-              disabled={!pagination.hasPrev}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.nextPage}
-              disabled={!pagination.hasNext}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PaginationBar pagination={pagination} />
 
       {/* Create / Edit Modal */}
       <BlogFormModal

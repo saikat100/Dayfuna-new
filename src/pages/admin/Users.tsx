@@ -4,6 +4,7 @@ import { useApi } from '@/hooks/useApi'
 import { useDebounce } from '@/hooks/useDebounce'
 import { usePagination } from '@/hooks/usePagination'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { PaginationBar } from '@/components/admin/controls'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -19,7 +20,7 @@ import { UserRole } from '@/types'
 function RoleBadge({ role }: { role: UserRole }) {
   const map: Record<UserRole, { variant: 'indigo' | 'warning' | 'danger'; label: string }> = {
     ['USER']: { variant: 'indigo', label: 'User' },
-    ['AGENCY']: { variant: 'warning', label: 'Agency' },
+    ['AGENCY']: { variant: 'warning', label: 'Host / agency' },
     ['ADMIN']: { variant: 'danger', label: 'Admin' },
   }
   const cfg = map[role] ?? { variant: 'indigo', label: role }
@@ -111,6 +112,7 @@ export default function AdminUsers() {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 min-w-0">
           <Input
+            aria-label="Search users"
             placeholder="Search by name or email…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -119,20 +121,22 @@ export default function AdminUsers() {
         </div>
 
         <select
+          aria-label="Filter by role"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[140px]"
+          className="h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 min-w-[140px]"
         >
           <option value="ALL">All Roles</option>
           <option value="USER">User</option>
-          <option value="AGENCY">Agency</option>
+          <option value="AGENCY">Host / agency</option>
           <option value="ADMIN">Admin</option>
         </select>
 
         <select
+          aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[140px]"
+          className="h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 min-w-[140px]"
         >
           <option value="ALL">All Status</option>
           <option value="Active">Active</option>
@@ -160,19 +164,19 @@ export default function AdminUsers() {
           ) : users.length === 0 ? (
             <div className="py-16 text-center">
               <UsersIcon className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No users found.</p>
+              <p className="text-slate-700 text-sm">No users found.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">User</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Email</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Role</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Joined</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-teal-900/15 text-left bg-teal-50">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">User</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Email</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Role</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Status</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Joined</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -187,8 +191,8 @@ export default function AdminUsers() {
                               className="w-9 h-9 rounded-full object-cover border border-slate-200 flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <span className="text-xs font-bold text-indigo-600">
+                            <div className="w-9 h-9 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs font-bold text-teal-600">
                                 {user.name.charAt(0).toUpperCase()}
                               </span>
                             </div>
@@ -205,7 +209,7 @@ export default function AdminUsers() {
                       <td className="px-5 py-3.5">
                         <StatusBadge active={user.isActive} />
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
+                      <td className="px-5 py-3.5 text-slate-600 whitespace-nowrap text-xs">
                         {formatDate(user.createdAt)}
                       </td>
                       <td className="px-5 py-3.5">
@@ -214,8 +218,9 @@ export default function AdminUsers() {
                             size="sm"
                             variant="destructive"
                             onClick={() => setBanTarget(user)}
+                            aria-label={`Ban ${user.name}`}
                             isLoading={actionLoading === user.id}
-                            leftIcon={<ShieldBan className="w-3.5 h-3.5" />}
+                            leftIcon={<ShieldBan className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Ban
                           </Button>
@@ -224,8 +229,9 @@ export default function AdminUsers() {
                             size="sm"
                             variant="success"
                             onClick={() => handleUnban(user)}
+                            aria-label={`Unban ${user.name}`}
                             isLoading={actionLoading === user.id}
-                            leftIcon={<ShieldCheck className="w-3.5 h-3.5" />}
+                            leftIcon={<ShieldCheck className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Unban
                           </Button>
@@ -240,39 +246,14 @@ export default function AdminUsers() {
         </CardBody>
       </Card>
 
-      {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
-            Page {pagination.page} of {pagination.totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.prevPage}
-              disabled={!pagination.hasPrev}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.nextPage}
-              disabled={!pagination.hasNext}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PaginationBar pagination={pagination} />
 
       {/* Ban Confirm Dialog */}
       <ConfirmDialog
         open={banTarget !== null}
         onClose={() => setBanTarget(null)}
         onConfirm={handleBanConfirm}
-        title="Ban User"
+        title="Ban user"
         description={`Are you sure you want to ban "${banTarget?.name}"? They will lose access to the platform.`}
         confirmLabel="Ban User"
         isLoading={actionLoading === banTarget?.id}

@@ -3,11 +3,13 @@ import { Calendar } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { usePagination } from '@/hooks/usePagination'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { PaginationBar } from '@/components/admin/controls'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
 import { getAdminBookings } from '@/api/admin.api'
+import { formatDay, formatDayShort, plural } from '@/lib/stay'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import type { Booking } from '@/types'
 import { BookingStatus } from '@/types'
@@ -15,13 +17,14 @@ import { BookingStatus } from '@/types'
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
 const STATUS_OPTIONS: { value: string; label: string }[] = [
-  { value: 'ALL', label: 'All Statuses' },
+  { value: 'ALL', label: 'All statuses' },
   { value: 'PENDING', label: 'Pending' },
   { value: 'CONFIRMED', label: 'Confirmed' },
   { value: 'IN_PROGRESS', label: 'In Progress' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'REJECTED', label: 'Rejected' },
+  { value: 'REFUNDED', label: 'Refunded' },
 ]
 
 // ─── Component ─────────────────────────────────────────────────────────────────
@@ -71,9 +74,10 @@ export default function AdminBookings() {
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
         <select
+          aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[160px]"
+          className="h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 min-w-[160px]"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -85,32 +89,32 @@ export default function AdminBookings() {
         <div className="flex items-center gap-2">
           <Input
             type="date"
+            aria-label="From date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="h-10 text-sm min-w-[150px]"
-            placeholder="From date"
+            className="h-11 text-sm min-w-[150px]"
           />
-          <span className="text-slate-400 text-sm flex-shrink-0">to</span>
+          <span className="text-slate-600 text-sm flex-shrink-0">to</span>
           <Input
             type="date"
+            aria-label="To date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="h-10 text-sm min-w-[150px]"
-            placeholder="To date"
+            className="h-11 text-sm min-w-[150px]"
           />
         </div>
 
         {(dateFrom || dateTo || statusFilter !== 'ALL') && (
           <Button
             variant="ghost"
-            size="sm"
+            size="sm" className="min-h-[44px]"
             onClick={() => {
               setStatusFilter('ALL')
               setDateFrom('')
               setDateTo('')
             }}
           >
-            Clear Filters
+            Clear filters
           </Button>
         )}
       </div>
@@ -135,20 +139,20 @@ export default function AdminBookings() {
           ) : bookings.length === 0 ? (
             <div className="py-16 text-center">
               <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No bookings found.</p>
+              <p className="text-slate-700 text-sm">No bookings found.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Booking #</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Service</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Client</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Agency</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
+                  <tr className="border-b border-teal-900/15 text-left bg-teal-50">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Booking no.</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Listing</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Client</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Host / agency</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Status</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Amount</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Stay or date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -171,8 +175,8 @@ export default function AdminBookings() {
                               className="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <span className="text-xs font-bold text-indigo-600">
+                            <div className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs font-bold text-teal-600">
                                 {(booking.user?.name ?? 'U')[0].toUpperCase()}
                               </span>
                             </div>
@@ -191,8 +195,15 @@ export default function AdminBookings() {
                       <td className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
                         {formatCurrency(booking.totalAmount, booking.currency)}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
-                        {formatDate(booking.createdAt)}
+                      <td className="px-5 py-3.5 text-slate-600 whitespace-nowrap text-xs">
+                        {booking.checkIn && booking.checkOut ? (
+                          <span className="block">
+                            <span className="block font-semibold text-slate-900">{formatDayShort(booking.checkIn)} to {formatDay(booking.checkOut)}</span>
+                            <span className="block text-xs text-slate-700">{plural(booking.nights ?? 0, 'night')}{booking.guests ? `, ${plural(booking.guests, 'guest')}` : ''}</span>
+                          </span>
+                        ) : (
+                          formatDate(booking.createdAt)
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -203,32 +214,7 @@ export default function AdminBookings() {
         </CardBody>
       </Card>
 
-      {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
-            Page {pagination.page} of {pagination.totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.prevPage}
-              disabled={!pagination.hasPrev}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.nextPage}
-              disabled={!pagination.hasNext}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PaginationBar pagination={pagination} />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
-import { Send, MessageSquare, Building2 } from 'lucide-react'
+import { Send, MessageSquare, Building2, ArrowLeft } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { useAuth } from '@/context/AuthContext'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
@@ -9,6 +9,7 @@ import { getBookings } from '@/api/booking.api'
 import { getMyChats, getOrCreateChat, getChatMessages, sendChatMessage, markChatRead } from '@/api/chat.api'
 import type { Booking, Chat, ChatMessage } from '@/types'
 import { formatDate, cn } from '@/lib/utils'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -25,16 +26,17 @@ function ConversationListItem({
   onSelect: () => void
   currentUserId: number
 }) {
-  const agencyName = booking.agency?.name ?? 'Agency'
+  const agencyName = booking.agency?.name ?? 'Host'
   const agencyLogo = booking.agency?.logo
   const lastMessage = chat?.lastMessage
 
   return (
     <button
       onClick={onSelect}
+      aria-current={isActive ? 'true' : undefined}
       className={cn(
-        'w-full text-left px-4 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors duration-150',
-        isActive && 'bg-indigo-50 hover:bg-indigo-50'
+        'w-full text-left px-4 py-3 min-h-16 border-b border-slate-100 last:border-0 hover:bg-teal-50 transition-colors duration-150',
+        isActive && 'bg-teal-50 hover:bg-teal-50'
       )}
     >
       <div className="flex items-start gap-3">
@@ -42,12 +44,12 @@ function ConversationListItem({
         {agencyLogo ? (
           <img
             src={agencyLogo}
-            alt={agencyName}
+            alt=""
             className="w-10 h-10 rounded-full object-cover border border-slate-200 flex-shrink-0"
           />
         ) : (
-          <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-            <Building2 className="w-5 h-5 text-indigo-500" />
+          <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+            <Building2 className="w-5 h-5 text-teal-700" aria-hidden="true" />
           </div>
         )}
 
@@ -56,19 +58,19 @@ function ConversationListItem({
             <p
               className={cn(
                 'text-sm font-semibold truncate',
-                isActive ? 'text-indigo-900' : 'text-slate-900'
+                isActive ? 'text-teal-900' : 'text-slate-900'
               )}
             >
-              {booking.service?.title ?? 'Service'}
+              {booking.service?.title ?? 'Listing'}
             </p>
             {lastMessage && (
-              <span className="text-xs text-slate-400 flex-shrink-0">
+              <span className="text-xs text-slate-600 flex-shrink-0">
                 {formatDate(lastMessage.createdAt)}
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500 truncate mt-0.5">{agencyName}</p>
-          <p className="text-xs text-slate-400 truncate mt-0.5">
+          <p className="text-xs text-slate-700 truncate mt-0.5">{agencyName}</p>
+          <p className="text-xs text-slate-600 truncate mt-0.5">
             {lastMessage
               ? `${lastMessage.senderId === currentUserId ? 'You: ' : ''}${lastMessage.content ?? ''}`
               : 'No messages yet'}
@@ -90,17 +92,17 @@ function MessageBubble({
     <div className={cn('flex', isMine ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[70%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
+          'max-w-[85%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
           isMine
-            ? 'bg-indigo-600 text-white rounded-br-sm'
-            : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+            ? 'bg-teal-800 text-white rounded-br-sm'
+            : 'bg-slate-100 text-slate-900 rounded-bl-sm'
         )}
       >
         <p>{message.content}</p>
         <p
           className={cn(
             'text-xs mt-1',
-            isMine ? 'text-indigo-200 text-right' : 'text-slate-400 text-left'
+            isMine ? 'text-teal-100 text-right' : 'text-slate-600 text-left'
           )}
         >
           {new Date(message.createdAt).toLocaleTimeString([], {
@@ -177,7 +179,9 @@ export default function Messages() {
 
   // Auto-scroll to bottom
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    messagesEndRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
   }, [selectedChatId, chatMessages[selectedChatId ?? -1]?.length])
 
   const handleSend = async () => {
@@ -207,23 +211,20 @@ export default function Messages() {
 
   return (
     <div className="space-y-0">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Messages</h1>
-        <p className="text-sm text-slate-500 mt-1">Chat with agencies about your bookings</p>
-      </div>
+      <PageHeader title="Messages" description="Chat with your host about a booking" />
 
       {/* Two-panel layout */}
-      <div className="flex rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden" style={{ height: 'calc(100vh - 240px)', minHeight: 480 }}>
+      <div className="flex rounded-2xl border border-slate-200 bg-white shadow-card overflow-hidden" style={{ height: "calc(100dvh - 260px)", minHeight: 480 }}>
         {/* Left panel — conversation list */}
-        <div className="w-80 flex-shrink-0 border-r border-slate-200 flex flex-col">
+        <div className={cn('w-full md:w-80 flex-shrink-0 md:border-r border-slate-200 flex-col', selectedBooking ? 'hidden md:flex' : 'flex')}>
           <div className="px-4 py-3 border-b border-slate-100">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <p className="text-xs font-bold text-slate-700 uppercase tracking-wide">
               Conversations
             </p>
           </div>
           <div className="flex-1 overflow-y-auto">
             {loading ? (
-              <div className="p-4 space-y-3 animate-pulse">
+              <div className="p-4 space-y-3 animate-pulse motion-reduce:animate-none" aria-busy="true">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="flex gap-3">
                     <div className="w-10 h-10 rounded-full bg-slate-200" />
@@ -236,8 +237,8 @@ export default function Messages() {
               </div>
             ) : bookings.length === 0 ? (
               <div className="p-6 text-center">
-                <MessageSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs text-slate-400">No bookings yet</p>
+                <MessageSquare className="w-8 h-8 text-teal-600 mx-auto mb-2" aria-hidden="true" />
+                <p className="text-sm text-slate-700">Book a stay or trip to start chatting with a host.</p>
               </div>
             ) : (
               bookings.map((booking) => (
@@ -255,16 +256,16 @@ export default function Messages() {
         </div>
 
         {/* Right panel */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className={cn('flex-1 flex-col min-w-0', selectedBooking ? 'flex' : 'hidden md:flex')}>
           {selectedBooking === null ? (
             // Empty state
             <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center p-8">
-              <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
-                <MessageSquare className="w-8 h-8 text-slate-400" />
+              <div className="w-16 h-16 rounded-full bg-marigold-100 flex items-center justify-center">
+                <MessageSquare className="w-8 h-8 text-teal-700" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-700">Select a conversation</p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="font-display text-lg font-bold text-slate-900">Select a conversation</p>
+                <p className="text-sm text-slate-600 mt-1">
                   Choose a booking from the list to start messaging
                 </p>
               </div>
@@ -272,23 +273,31 @@ export default function Messages() {
           ) : (
             <>
               {/* Header */}
-              <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
+              <div className="px-3 sm:px-5 py-3 border-b border-slate-100 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedBookingId(null)}
+                  className="md:hidden w-11 h-11 -ml-1 inline-flex items-center justify-center rounded-lg text-teal-800 hover:bg-teal-50"
+                  aria-label="Back to conversations"
+                >
+                  <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+                </button>
                 {selectedBooking.agency?.logo ? (
                   <img
                     src={selectedBooking.agency.logo}
-                    alt={selectedBooking.agency.name}
+                    alt=""
                     className="w-9 h-9 rounded-full object-cover border border-slate-200"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                    <Building2 className="w-4 h-4 text-indigo-500" />
+                  <div className="w-9 h-9 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+                    <Building2 className="w-4 h-4 text-teal-700" aria-hidden="true" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-900 truncate">
-                    {selectedBooking.service?.title ?? 'Service'}
+                    {selectedBooking.service?.title ?? 'Listing'}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-xs text-slate-700 truncate">
                     {selectedBooking.agency?.name}
                   </p>
                 </div>
@@ -296,15 +305,15 @@ export default function Messages() {
               </div>
 
               {/* Messages area */}
-              <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
+              <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2" role="log" aria-live="polite" aria-label="Messages in this conversation">
                 {loadingMessages ? (
                   <div className="flex-1 flex items-center justify-center">
-                    <span className="inline-block w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                    <span role="status" aria-label="Loading messages" className="inline-block w-6 h-6 border-2 border-teal-600 border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
                   </div>
                 ) : !selectedChatId || (chatMessages[selectedChatId] ?? []).length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
-                    <MessageSquare className="w-8 h-8 text-slate-300 mb-2" />
-                    <p className="text-xs text-slate-400">No messages yet. Start the conversation!</p>
+                    <MessageSquare className="w-8 h-8 text-teal-600 mb-2" aria-hidden="true" />
+                    <p className="text-sm text-slate-700">No messages yet. Say hello to your host.</p>
                   </div>
                 ) : (
                   (chatMessages[selectedChatId] ?? []).map((msg) => (
@@ -322,6 +331,7 @@ export default function Messages() {
               <div className="px-4 py-3 border-t border-slate-100 flex items-end gap-2">
                 <div className="flex-1">
                   <Input
+                    aria-label="Message"
                     placeholder="Type a message…"
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
@@ -334,7 +344,7 @@ export default function Messages() {
                   onClick={handleSend}
                   disabled={!messageText.trim() || sendingMessage || !selectedChatId}
                   isLoading={sendingMessage}
-                  className="flex-shrink-0"
+                  className="flex-shrink-0 min-h-11"
                   leftIcon={!sendingMessage ? <Send className="w-4 h-4" /> : undefined}
                 >
                   Send

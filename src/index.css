@@ -371,12 +371,32 @@
   .plate-link, .plate-link:hover { transition: none; }
 }
 
+/* Calendar: unavailable days are marked by pattern and a strike-through, never by colour alone. */
+.cal-hatch-booked {
+  background-image: repeating-linear-gradient(135deg, var(--color-slate-200) 0 3px, transparent 3px 7px);
+  background-color: var(--color-slate-50);
+}
+.cal-hatch-block {
+  background-image:
+    repeating-linear-gradient(45deg, var(--color-magenta-200) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(135deg, var(--color-magenta-200) 0 2px, transparent 2px 7px);
+  background-color: var(--color-magenta-50);
+}
+
 /* Bunting strip: chrome only */
 .bunting {
   height: 20px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cpath d='M0 0h32L16 20z' fill='%23ffc21a'/%3E%3Cpath d='M32 0h32L48 20z' fill='%23d4146e'/%3E%3Cpath d='M64 0h32L80 20z' fill='%233db52e'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-size: 96px 20px;
+}
+
+.bunting-mini {
+  height: 8px;
+  width: 72px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 0h8L4 8z' fill='%23ffc21a'/%3E%3Cpath d='M8 0h8L12 8z' fill='%23d4146e'/%3E%3Cpath d='M16 0h8L20 8z' fill='%233db52e'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 24px 8px;
 }
 
 /* ─── Retired utilities, kept inert for any stray usage ─────────────────────── */
@@ -392,3 +412,13 @@
 .line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
 .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+
+/* ─── Read-mode prose for About, FAQ, legal pages ───────────────────────────── */
+.info-prose { color: var(--color-slate-800); font-size: 1.0625rem; line-height: 1.75; }
+.info-prose h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1.25; color: var(--color-teal-900); margin: 2.5rem 0 0.75rem; }
+.info-prose h2:first-child { margin-top: 0; }
+.info-prose p { margin: 0 0 1rem; }
+.info-prose ul { margin: 0 0 1rem; padding-left: 1.25rem; list-style: disc; }
+.info-prose li { margin-bottom: 0.4rem; }
+.info-prose a { color: var(--color-teal-700); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-marigold-500); text-decoration-thickness: 2px; }
+.info-prose a:hover { color: var(--color-teal-900); }

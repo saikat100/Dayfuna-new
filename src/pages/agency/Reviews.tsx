@@ -16,13 +16,13 @@ import apiClient from '@/api/client'
 function StarRating({ rating, max = 5, size = 'sm' }: { rating: number; max?: number; size?: 'sm' | 'md' | 'lg' }) {
   const sizeClass = size === 'lg' ? 'w-6 h-6' : size === 'md' ? 'w-5 h-5' : 'w-4 h-4'
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-0.5" role="img" aria-label={`${rating.toFixed(1)} out of ${max} stars`}>
       {Array.from({ length: max }).map((_, i) => (
         <Star
           key={i}
           className={cn(
             sizeClass,
-            i < Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'
+            i < Math.round(rating) ? 'fill-marigold-400 text-marigold-600' : 'fill-slate-100 text-slate-300'
           )}
         />
       ))}
@@ -36,15 +36,15 @@ function RatingBar({ star, count, total }: { star: number; count: number; total:
   const pct = total > 0 ? Math.round((count / total) * 100) : 0
   return (
     <div className="flex items-center gap-3 text-sm">
-      <span className="w-4 text-right text-slate-600 font-medium">{star}</span>
-      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 flex-shrink-0" />
+      <span className="w-4 text-right text-slate-700 font-medium"><span className="sr-only">{star} stars: </span>{star}</span>
+      <Star className="w-3.5 h-3.5 fill-marigold-400 text-marigold-600 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
         <div
-          className="h-full bg-amber-400 rounded-full transition-all duration-500"
+          className="h-full bg-marigold-500 rounded-full transition-all duration-500"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="w-8 text-slate-500 text-xs">{count}</span>
+      <span className="w-8 text-slate-600 text-xs">{count}</span>
     </div>
   )
 }
@@ -77,17 +77,18 @@ function ReplyForm({
   }
 
   return (
-    <div className="mt-4 space-y-3 pl-4 border-l-2 border-indigo-100">
+    <div className="mt-4 space-y-3 pl-4 border-l-2 border-teal-200">
       <Textarea
+        aria-label="Your reply to this review"
         placeholder="Write your reply to this review…"
         rows={3}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button
-          size="sm"
+          size="lg"
           onClick={handleSubmit}
           isLoading={submitting}
           disabled={!text.trim() || submitting}
@@ -126,20 +127,20 @@ function ReviewCard({
                 className="w-10 h-10 rounded-full object-cover border border-slate-200 flex-shrink-0"
               />
             ) : (
-              <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                <span className="text-sm font-bold text-indigo-600">{initials}</span>
+              <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+                <span className="text-sm font-bold text-teal-700">{initials}</span>
               </div>
             )}
             <div>
               <p className="text-sm font-semibold text-slate-900">{review.user?.name ?? 'Anonymous'}</p>
               {review.serviceTitle && (
-                <p className="text-xs text-slate-400 mt-0.5">{review.serviceTitle}</p>
+                <p className="text-xs text-slate-600 mt-0.5">{review.serviceTitle}</p>
               )}
             </div>
           </div>
           <div className="flex flex-col items-end gap-1">
             <StarRating rating={review.rating} />
-            <span className="text-xs text-slate-400">{formatDate(review.createdAt)}</span>
+            <span className="text-xs text-slate-600">{formatDate(review.createdAt)}</span>
           </div>
         </div>
 
@@ -148,23 +149,23 @@ function ReviewCard({
           <p className="text-sm text-slate-700 leading-relaxed">{review.comment}</p>
         )}
 
-        {/* Agency Reply */}
+        {/* Host reply */}
         {review.reply ? (
-          <div className="bg-indigo-50 border border-indigo-100 rounded-lg px-4 py-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 uppercase tracking-wide">
+          <div className="bg-teal-50 border border-teal-200 rounded-lg px-4 py-3 space-y-1">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-800 uppercase tracking-wide">
               <Reply className="w-3.5 h-3.5" />
-              Agency Reply
+              Host reply
             </div>
-            <p className="text-sm text-indigo-900 leading-relaxed">{review.reply}</p>
+            <p className="text-sm text-teal-900 leading-relaxed">{review.reply}</p>
             {review.repliedAt && (
-              <p className="text-xs text-indigo-400">{formatDate(review.repliedAt)}</p>
+              <p className="text-xs text-teal-700">{formatDate(review.repliedAt)}</p>
             )}
           </div>
         ) : (
           <>
             {!showReplyForm ? (
               <Button
-                size="sm"
+                size="lg"
                 variant="ghost"
                 onClick={() => setShowReplyForm(true)}
                 leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
@@ -224,8 +225,8 @@ export default function AgencyReviews() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Client Reviews"
-        description="Read and respond to reviews from your clients"
+        title="Guest reviews"
+        description="Read and reply to reviews from guests who stayed or travelled with you."
       />
 
       {/* Stats */}
@@ -233,16 +234,16 @@ export default function AgencyReviews() {
         {/* Average rating */}
         <Card>
           <CardBody className="flex flex-col items-center justify-center py-8 gap-2">
-            <span className="text-5xl font-bold text-slate-900">{total > 0 ? avgRating.toFixed(1) : '—'}</span>
+            <span className="font-display text-5xl font-extrabold text-teal-900">{total > 0 ? avgRating.toFixed(1) : '—'}</span>
             <StarRating rating={avgRating} size="md" />
-            <p className="text-sm text-slate-500 mt-1">{total} review{total !== 1 ? 's' : ''}</p>
+            <p className="text-sm text-slate-600 mt-1">{total} review{total !== 1 ? 's' : ''}</p>
           </CardBody>
         </Card>
 
         {/* Distribution */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <h3 className="text-sm font-semibold text-slate-700">Rating Distribution</h3>
+            <h3 className="font-display text-lg font-bold text-teal-900">Rating distribution</h3>
           </CardHeader>
           <CardBody className="space-y-2.5">
             {ratingDist.map(({ star, count }) => (
@@ -269,10 +270,10 @@ export default function AgencyReviews() {
             </div>
           ))
         ) : reviews.length === 0 ? (
-          <div className="bg-white rounded-xl border border-slate-200 py-16 text-center">
-            <Star className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-600 font-medium">No reviews yet</p>
-            <p className="text-slate-400 text-sm mt-1">Reviews from clients will appear here once they complete their bookings.</p>
+          <div className="bg-white rounded-2xl border border-slate-200 py-16 text-center">
+            <Star className="w-10 h-10 text-marigold-500 mx-auto mb-3" aria-hidden="true" />
+            <p className="font-display text-lg font-bold text-teal-900">No reviews yet</p>
+            <p className="text-slate-600 text-sm mt-1">Reviews appear here after guests complete their bookings.</p>
           </div>
         ) : (
           reviews.map((review) => (

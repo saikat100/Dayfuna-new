@@ -17,6 +17,7 @@ import { PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { getBookings } from '@/api/booking.api'
+import { getServices } from '@/api/service.api'
 import type { Booking } from '@/types'
 import { BookingStatus } from '@/types'
 import { formatDate, formatCurrency } from '@/lib/utils'
@@ -115,10 +116,21 @@ export default function AgencyDashboard() {
     { immediate: true }
   )
 
+  const { data: servicesResp } = useApi<{ data: { currency?: string }[]; meta: { total: number } }>(
+    () => getServices({ page: 1, limit: 1, agencyId: user?.agency?.id }),
+    { immediate: !!user?.agency?.id, deps: [user?.agency?.id] }
+  )
+
   const dashboard = useMemo<AgencyDashboardData>(() => {
     const list: Booking[] = bookingsResp?.data ?? []
-    return buildDashboardData(list)
-  }, [bookingsResp])
+    const built = buildDashboardData(list)
+    built.stats.totalServices = servicesResp?.meta?.total ?? 0
+    return built
+  }, [bookingsResp, servicesResp])
+
+  // Aggregates have no currency of their own: use the first booking's, then the first listing's.
+  const currency =
+    bookingsResp?.data?.[0]?.currency ?? servicesResp?.data?.[0]?.currency ?? undefined
 
   const agencyName = user?.agency?.name ?? user?.name ?? 'Agency'
 
@@ -126,14 +138,14 @@ export default function AgencyDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <PageHeader
-        title="Agency Dashboard"
-        description={`Welcome back, ${agencyName} — ${formatDate(new Date().toISOString())}`}
+        title="Provider dashboard"
+        description={`${agencyName} · ${formatDate(new Date().toISOString())}`}
       />
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
-          title="Total Services"
+          title="Listings"
           value={loading ? '—' : dashboard.stats.totalServices}
           icon={Grid}
           colorScheme="indigo"
@@ -145,7 +157,7 @@ export default function AgencyDashboard() {
           colorScheme="amber"
         />
         <StatsCard
-          title="Total Clients"
+          title="Guests"
           value={loading ? '—' : dashboard.stats.totalClients}
           icon={Users}
           colorScheme="cyan"
@@ -155,7 +167,7 @@ export default function AgencyDashboard() {
           value={
             loading
               ? '—'
-              : formatCurrency(dashboard.stats.monthlyRevenue)
+              : formatCurrency(dashboard.stats.monthlyRevenue, currency)
           }
           icon={DollarSign}
           colorScheme="emerald"
@@ -166,7 +178,8 @@ export default function AgencyDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <RevenueChart
           data={loading ? [] : dashboard.revenueChart}
-          title="Revenue — Last 6 Months"
+          title="Revenue, last 6 months"
+          currency={currency}
         />
         <BookingStatusChart
           data={loading ? [] : dashboard.bookingStatusChart}
@@ -177,10 +190,10 @@ export default function AgencyDashboard() {
       {/* Recent Bookings Table */}
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900">Recent Bookings</h2>
+          <h2 className="font-display text-lg font-bold text-teal-900">Recent bookings</h2>
           <Button
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={() => navigate('/agency/bookings')}
           >
             View all
@@ -201,23 +214,24 @@ export default function AgencyDashboard() {
             </div>
           ) : dashboard.recentBookings.length === 0 ? (
             <div className="py-14 text-center">
-              <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No bookings yet.</p>
+              <Calendar className="w-10 h-10 text-teal-600 mx-auto mb-3" aria-hidden="true" />
+              <p className="font-display text-lg font-bold text-teal-900">No bookings yet</p>
+              <p className="text-slate-600 text-sm mt-1">New booking requests from guests will show up here.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Client</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Service</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b-2 border-teal-900/15 bg-teal-50/60 text-left">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Guest</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Listing</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Status</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Amount</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Date</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {dashboard.recentBookings.map((booking) => (
                     <tr key={booking.id} className="hover:bg-slate-50 transition-colors">
                       <td className="px-5 py-3">
@@ -229,8 +243,8 @@ export default function AgencyDashboard() {
                               className="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <span className="text-xs font-bold text-indigo-600">
+                            <div className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+                              <span className="text-xs font-bold text-teal-700">
                                 {(booking.user?.name ?? 'U')[0].toUpperCase()}
                               </span>
                             </div>
@@ -249,12 +263,12 @@ export default function AgencyDashboard() {
                       <td className="px-5 py-3 font-semibold text-slate-900">
                         {formatCurrency(booking.totalAmount, booking.currency)}
                       </td>
-                      <td className="px-5 py-3 text-slate-500 whitespace-nowrap">
+                      <td className="px-5 py-3 text-slate-600 whitespace-nowrap">
                         {formatDate(booking.createdAt)}
                       </td>
                       <td className="px-5 py-3">
                         <Button
-                          size="sm"
+                          size="lg"
                           variant="ghost"
                           onClick={() => navigate(`/agency/bookings/${booking.id}`)}
                           leftIcon={<Eye className="w-3.5 h-3.5" />}

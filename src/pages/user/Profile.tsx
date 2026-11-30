@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import apiClient from '@/api/client'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 // ─── Toast ─────────────────────────────────────────────────────────────────────
 
@@ -19,24 +20,27 @@ interface ToastState {
 function Toast({ toast, onDismiss }: { toast: ToastState; onDismiss: () => void }) {
   return (
     <div
+      role={toast.type === 'error' ? 'alert' : 'status'}
       className={cn(
-        'fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl px-4 py-3 shadow-lg border text-sm font-medium animate-fade-in max-w-sm',
+        'fixed bottom-4 right-4 left-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex items-center gap-3 rounded-xl px-4 py-3 shadow-elevated border-2 text-sm font-bold animate-fade-in motion-reduce:animate-none sm:max-w-sm',
         toast.type === 'success'
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          ? 'bg-parrot-50 border-parrot-300 text-parrot-900'
           : 'bg-red-50 border-red-200 text-red-800'
       )}
     >
       {toast.type === 'success' ? (
-        <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+        <CheckCircle className="w-4 h-4 text-parrot-700 flex-shrink-0" aria-hidden="true" />
       ) : (
-        <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+        <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0" aria-hidden="true" />
       )}
       <span>{toast.message}</span>
       <button
+        type="button"
         onClick={onDismiss}
-        className="ml-2 text-current opacity-60 hover:opacity-100 transition-opacity"
+        aria-label="Dismiss message"
+        className="ml-auto w-11 h-11 -my-2 -mr-2 inline-flex items-center justify-center text-current hover:bg-black/5 rounded-lg"
       >
-        ✕
+        <span aria-hidden="true">✕</span>
       </button>
     </div>
   )
@@ -88,24 +92,25 @@ function AvatarSection({
         {avatarUrl ? (
           <img
             src={avatarUrl}
-            alt={name}
+            alt="Your profile photo"
             className="w-20 h-20 rounded-full object-cover border-2 border-slate-200"
           />
         ) : (
-          <div className="w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center">
-            <span className="text-2xl font-bold text-indigo-600">{initials}</span>
+          <div className="w-20 h-20 rounded-full bg-teal-700 flex items-center justify-center">
+            <span className="font-display text-2xl font-bold text-marigold-300">{initials}</span>
           </div>
         )}
         <button
+          type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="absolute -bottom-1 -right-1 w-7 h-7 bg-white rounded-full border border-slate-200 flex items-center justify-center shadow-sm hover:bg-slate-50 transition-colors disabled:opacity-50"
+          className="absolute -bottom-2 -right-2 w-11 h-11 bg-white rounded-full border-2 border-teal-200 flex items-center justify-center shadow-card hover:bg-teal-50 transition-colors disabled:opacity-50"
           aria-label="Change photo"
         >
           {uploading ? (
-            <span className="inline-block w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+            <span className="inline-block w-4 h-4 border-2 border-teal-600 border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
           ) : (
-            <Camera className="w-3.5 h-3.5 text-slate-500" />
+            <Camera className="w-4 h-4 text-teal-800" aria-hidden="true" />
           )}
         </button>
       </div>
@@ -113,17 +118,20 @@ function AvatarSection({
       <div>
         <p className="text-sm font-semibold text-slate-900">{name}</p>
         <button
+          type="button"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="text-xs text-indigo-600 hover:text-indigo-700 font-medium mt-0.5 disabled:opacity-50 transition-colors"
+          className="text-sm text-teal-800 hover:text-teal-950 font-bold min-h-11 underline underline-offset-4 decoration-marigold-500 decoration-2 disabled:opacity-50 transition-colors"
         >
-          {uploading ? 'Uploading…' : 'Change Photo'}
+          {uploading ? 'Uploading…' : 'Change photo'}
         </button>
       </div>
 
       <input
         ref={fileRef}
         type="file"
+        tabIndex={-1}
+        aria-label="Profile photo file"
         className="hidden"
         accept="image/*"
         onChange={handleFileChange}
@@ -153,6 +161,9 @@ function PasswordInput({
     <div className="relative">
       <Input
         label={label}
+        id={label.toLowerCase().replace(/\s+/g, '-')}
+        aria-describedby={error ? `${label.toLowerCase().replace(/\s+/g, '-')}-error` : undefined}
+        aria-invalid={error ? true : undefined}
         type={show ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -162,8 +173,8 @@ function PasswordInput({
           <button
             type="button"
             onClick={() => setShow((s) => !s)}
-            className="text-slate-400 hover:text-slate-600 transition-colors pointer-events-auto"
-            tabIndex={-1}
+            className="w-11 h-11 -mr-3 inline-flex items-center justify-center rounded-lg text-teal-800 hover:bg-teal-50 transition-colors pointer-events-auto"
+            aria-pressed={show}
             aria-label={show ? 'Hide password' : 'Show password'}
           >
             {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -256,18 +267,14 @@ export default function Profile() {
 
   return (
     <div className="max-w-2xl space-y-8">
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Profile</h1>
-        <p className="text-sm text-slate-500 mt-1">Manage your account information and security</p>
-      </div>
+      <PageHeader title="My profile" description="Your account details and password" />
 
       {/* Profile card */}
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <UserIcon className="w-4 h-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-700">Personal Information</h2>
+            <UserIcon className="w-4 h-4 text-teal-700" aria-hidden="true" />
+            <h2 className="font-display text-lg font-bold text-slate-900">Personal information</h2>
           </div>
         </CardHeader>
         <CardBody>
@@ -288,7 +295,10 @@ export default function Profile() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="sm:col-span-2">
                 <Input
-                  label="Full Name"
+                  label="Full name"
+                  aria-describedby={profileErrors.name ? 'full-name-error' : undefined}
+                  aria-invalid={profileErrors.name ? true : undefined}
+                  required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   error={profileErrors.name}
@@ -298,39 +308,39 @@ export default function Profile() {
 
               <div className="sm:col-span-2">
                 <Input
-                  label="Email Address"
+                  label="Email address"
                   type="email"
                   value={user?.email ?? ''}
                   disabled
-                  helperText="Email cannot be changed. Contact support if needed."
+                  helperText="Your email cannot be changed here. Write to support@dayfuna.com if it needs to change."
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <Input
-                  label="Phone Number"
+                  label="Phone number"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+1 (555) 000-0000"
+                  placeholder="+880 1XXX XXXXXX"
                 />
               </div>
             </div>
 
             {/* Account info (read-only) */}
-            <div className="bg-slate-50 rounded-lg px-4 py-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
+            <div className="bg-teal-50 rounded-lg px-4 py-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-700">
               <span>
                 Role:{' '}
-                <span className="font-medium text-slate-700 capitalize">
-                  {user?.role?.toLowerCase() ?? '—'}
+                <span className="font-bold text-slate-900 capitalize">
+                  {user?.role === 'AGENCY' ? 'host' : (user?.role?.toLowerCase() ?? '—')}
                 </span>
               </span>
               <span>
                 Email verified:{' '}
                 <span
                   className={cn(
-                    'font-medium',
-                    user?.isEmailVerified ? 'text-emerald-600' : 'text-amber-600'
+                    'font-bold',
+                    user?.isEmailVerified ? 'text-parrot-800' : 'text-marigold-900'
                   )}
                 >
                   {user?.isEmailVerified ? 'Yes' : 'No'}
@@ -339,8 +349,8 @@ export default function Profile() {
             </div>
 
             <div className="flex justify-end">
-              <Button type="submit" isLoading={savingProfile} disabled={savingProfile}>
-                Save Changes
+              <Button type="submit" className="min-h-11" isLoading={savingProfile} disabled={savingProfile}>
+                Save changes
               </Button>
             </div>
           </form>
@@ -350,34 +360,34 @@ export default function Profile() {
       {/* Change Password card */}
       <Card>
         <CardHeader>
-          <h2 className="text-sm font-semibold text-slate-700">Change Password</h2>
+          <h2 className="font-display text-lg font-bold text-slate-900">Change password</h2>
         </CardHeader>
         <CardBody>
           <form onSubmit={handlePasswordSubmit} className="space-y-5">
             <PasswordInput
-              label="Current Password"
+              label="Current password"
               value={currentPassword}
               onChange={setCurrentPassword}
               error={passwordErrors.currentPassword}
               placeholder="Enter your current password"
             />
             <PasswordInput
-              label="New Password"
+              label="New password"
               value={newPassword}
               onChange={setNewPassword}
               error={passwordErrors.newPassword}
               placeholder="At least 8 characters"
             />
             <PasswordInput
-              label="Confirm New Password"
+              label="Confirm new password"
               value={confirmPassword}
               onChange={setConfirmPassword}
               error={passwordErrors.confirmPassword}
               placeholder="Re-enter your new password"
             />
             <div className="flex justify-end">
-              <Button type="submit" isLoading={savingPassword} disabled={savingPassword}>
-                Update Password
+              <Button type="submit" className="min-h-11" isLoading={savingPassword} disabled={savingPassword}>
+                Update password
               </Button>
             </div>
           </form>

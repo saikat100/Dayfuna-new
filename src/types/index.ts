@@ -17,7 +17,11 @@ export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'CARD'
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED'
 
-export type PriceType = 'FIXED' | 'HOURLY' | 'CUSTOM' | 'STARTING_FROM' | 'PER_PERSON' | 'NEGOTIABLE'
+export type PriceType = 'FIXED' | 'HOURLY' | 'CUSTOM' | 'STARTING_FROM' | 'PER_PERSON' | 'NEGOTIABLE' | 'PER_NIGHT'
+
+export type PropertyType = 'APARTMENT' | 'HOUSE' | 'HOTEL_ROOM' | 'TRAVEL_PACKAGE'
+
+export type CancellationPolicy = 'FLEXIBLE' | 'MODERATE' | 'STRICT'
 
 export type BlogStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
 
@@ -87,11 +91,32 @@ export interface Service {
   duration?: number
   durationUnit?: string
   thumbnail?: string
+  gallery?: string[]
   isFeatured: boolean
   isActive: boolean
   totalBookings: number
   rating: number
   totalReviews: number
+  // Stay fields (all optional: older listings do not have them)
+  propertyType?: PropertyType | null
+  address?: string | null
+  city?: string | null
+  area?: string | null
+  country?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  maxGuests?: number | null
+  bedrooms?: number | null
+  beds?: number | null
+  bathrooms?: number | null
+  amenities?: string[] | null
+  checkInTime?: string | null
+  checkOutTime?: string | null
+  minNights?: number | null
+  maxNights?: number | null
+  cleaningFee?: number | string | null
+  houseRules?: string | null
+  cancellationPolicy?: CancellationPolicy | null
   agency?: Agency
   category?: ServiceCategory
   createdAt: string
@@ -133,6 +158,12 @@ export interface Booking {
   currency: string
   notes?: string
   scheduledDate?: string
+  checkIn?: string | null
+  checkOut?: string | null
+  guests?: number | null
+  nights?: number | null
+  nightlyRate?: number | string | null
+  cleaningFee?: number | string | null
   completedAt?: string
   cancelledAt?: string
   cancellationReason?: string
@@ -247,3 +278,28 @@ export interface PaginatedResponse<T> {
   }
 }
 
+
+// ─── Availability ─────────────────────────────────────────────────────────────
+
+export interface UnavailableRange {
+  /** first occupied night, YYYY-MM-DD */
+  startDate: string
+  /** last occupied night, inclusive, YYYY-MM-DD */
+  endDate: string
+  type: 'booking' | 'block'
+  reason?: string | null
+}
+
+export interface ServiceAvailability {
+  unavailable: UnavailableRange[]
+  minNights: number
+  maxNights: number | null
+}
+
+export interface ServiceBlock {
+  id: number
+  serviceId: number
+  startDate: string
+  endDate: string
+  reason?: string | null
+}

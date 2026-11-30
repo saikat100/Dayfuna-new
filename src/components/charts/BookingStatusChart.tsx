@@ -50,7 +50,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-lg shadow-md px-3 py-2 text-sm">
       <p className="font-semibold text-slate-700">{item.name}</p>
-      <p className="text-slate-500">
+      <p className="text-slate-600">
         Count: <span className="font-medium text-slate-900">{item.value}</span>
       </p>
     </div>
@@ -104,9 +104,10 @@ export function BookingStatusChart({
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+        <h3 className="font-display text-lg font-bold text-teal-900">{title}</h3>
       </CardHeader>
       <CardBody>
+        <div role="img" aria-label={`${title}: ${chartData.map((d) => `${d.name} ${d.count}`).join(', ') || 'no bookings'}`}>
         <ResponsiveContainer width="100%" height={280}>
           <PieChart>
             <Pie
@@ -131,6 +132,7 @@ export function BookingStatusChart({
             />
           </PieChart>
         </ResponsiveContainer>
+        </div>
       </CardBody>
     </Card>
   )

@@ -2,43 +2,26 @@ import { Link } from 'react-router-dom'
 import { Calendar, User, BookOpen, ArrowRight } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { getBlogs } from '@/api/blog.api'
-
-// ─── Skeleton Card ────────────────────────────────────────────────────────────
+import { PageBand } from '@/components/common/PageBand'
+import { PaintedFrame, type PlatePaint } from '@/components/frame/PaintedFrame'
 
 function SkeletonCard() {
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-pulse">
-      <div className="aspect-video w-full bg-slate-200" />
-      <div className="p-5 space-y-3">
-        <div className="h-5 bg-slate-200 rounded w-3/4" />
-        <div className="h-4 bg-slate-200 rounded w-full" />
-        <div className="h-4 bg-slate-200 rounded w-5/6" />
-        <div className="flex justify-between items-center pt-2">
-          <div className="h-4 bg-slate-200 rounded w-28" />
-          <div className="h-4 bg-slate-200 rounded w-20" />
-        </div>
-      </div>
-    </div>
-  )
+  return <div className="rounded-2xl bg-teal-100/70 h-80 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
 }
-
-// ─── Empty State ──────────────────────────────────────────────────────────────
 
 function EmptyState() {
   return (
-    <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
-      <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-5">
-        <BookOpen className="w-9 h-9 text-slate-300" />
+    <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
+      <div className="w-16 h-16 rounded-2xl bg-marigold-100 ring-2 ring-marigold-300 flex items-center justify-center mb-5">
+        <BookOpen className="w-8 h-8 text-teal-700" aria-hidden="true" />
       </div>
-      <h3 className="text-lg font-semibold text-slate-800 mb-2">No blog posts yet</h3>
-      <p className="text-sm text-slate-500 max-w-xs">
-        Check back soon for articles, guides, and updates from the Dayfuna team.
+      <h2 className="font-display text-2xl font-bold text-teal-900 mb-2">No posts yet</h2>
+      <p className="text-sm text-slate-700 max-w-xs">
+        Travel notes and stay guides from the Dayfuna team will appear here.
       </p>
     </div>
   )
 }
-
-// ─── Blog Card ────────────────────────────────────────────────────────────────
 
 interface BlogPost {
   id: number
@@ -51,114 +34,73 @@ interface BlogPost {
   createdAt: string
 }
 
-function BlogCard({ post }: { post: BlogPost }) {
+const PAINTS: PlatePaint[] = ['marigold', 'magenta', 'parrot', 'teal']
+
+function BlogCard({ post, paint }: { post: BlogPost; paint: PlatePaint }) {
   const date = post.publishedAt ?? post.createdAt
 
   return (
-    <article className="bg-white rounded-xl border-2 border-marigold-300 overflow-hidden hover:shadow-elevated transition-shadow group flex flex-col">
-      {/* Thumbnail */}
-      {post.thumbnail ? (
-        <img
-          src={post.thumbnail}
-          alt={post.title}
-          className="w-full aspect-video object-cover group-hover:scale-[1.02] transition-transform duration-300"
-        />
-      ) : (
-        <div className="w-full aspect-video bg-slate-100 flex items-center justify-center">
-          <BookOpen className="w-10 h-10 text-slate-300" />
-        </div>
-      )}
-
-      {/* Body */}
-      <div className="p-5 flex flex-col flex-1 gap-3">
-        <h2 className="text-base font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700 transition-colors">
-          {post.title}
-        </h2>
-
-        {post.excerpt && (
-          <p className="text-sm text-slate-700 line-clamp-3 flex-1">{post.excerpt}</p>
-        )}
-
-        {/* Meta */}
-        <div className="flex items-center justify-between text-xs text-slate-600 mt-auto pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-1.5">
-            {post.author?.avatar ? (
-              <img
-                src={post.author.avatar}
-                alt={post.author.name}
-                className="w-5 h-5 rounded-full object-cover"
-              />
-            ) : (
-              <User className="w-3.5 h-3.5" />
-            )}
-            <span>{post.author?.name ?? 'Dayfuna Team'}</span>
+    <Link to={`/blog/${post.slug}`} className="block group h-full">
+      <PaintedFrame compact paint={paint} className="h-full plate-link" bodyClassName="h-full flex flex-col">
+        {post.thumbnail ? (
+          <img src={post.thumbnail} alt="" className="w-full aspect-[16/10] object-cover" />
+        ) : (
+          <div className="w-full aspect-[16/10] bg-teal-700 flex items-center justify-center">
+            <BookOpen className="w-10 h-10 text-marigold-300" aria-hidden="true" />
           </div>
-
-          {date && (
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" />
-              <span>
-                {new Date(date).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </span>
+        )}
+        <div className="p-4 flex flex-col flex-1 gap-3">
+          <h2 className="font-display text-lg font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700">
+            {post.title}
+          </h2>
+          {post.excerpt && <p className="text-sm text-slate-700 line-clamp-3 flex-1">{post.excerpt}</p>}
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-700 mt-auto pt-3 border-t border-slate-200">
+            <div className="flex items-center gap-1.5 min-w-0">
+              {post.author?.avatar ? (
+                <img src={post.author.avatar} alt="" className="w-5 h-5 rounded-full object-cover" />
+              ) : (
+                <User className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span className="truncate">{post.author?.name ?? 'Dayfuna Team'}</span>
             </div>
-          )}
+            {date && (
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                </span>
+              </div>
+            )}
+          </div>
+          <span className="inline-flex items-center gap-1 text-sm font-bold text-teal-800">
+            Read post <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
         </div>
-
-        {/* Read More */}
-        <Link
-          to={`/blog/${post.slug}`}
-          className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-900 transition-colors"
-        >
-          Read More <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-    </article>
+      </PaintedFrame>
+    </Link>
   )
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
 export default function Blog() {
-  const { data, loading, error } = useApi<any>(
-    () => getBlogs(),
-    { immediate: true }
-  )
+  const { data, loading, error } = useApi<any>(() => getBlogs(), { immediate: true })
 
-  const posts: BlogPost[] = Array.isArray(data)
-    ? data
-    : Array.isArray(data?.data)
-      ? data.data
-      : []
+  const posts: BlogPost[] = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-20">
-      {/* Header */}
-      <div className="bg-teal-900 border-b-4 border-marigold-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="font-display text-4xl md:text-5xl font-extrabold text-marigold-400 mb-3">Blog</h1>
-          <p className="text-teal-100 max-w-xl text-base">
-            Articles, guides, and updates from the Dayfuna team.
-          </p>
-        </div>
-      </div>
+    <div className="bg-paper min-h-screen">
+      <PageBand title="Blog" description="Notes on stays, trips and using Dayfuna, from the Dayfuna team." />
 
-      {/* Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {error && (
-          <p className="text-center text-slate-500 py-12">{error}</p>
+          <p role="alert" className="text-center text-red-800 py-8">{error}</p>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7" aria-busy={loading}>
           {loading
             ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
             : posts.length === 0
               ? <EmptyState />
-              : posts.map((post) => <BlogCard key={post.id} post={post} />)
-          }
+              : posts.map((post, i) => <BlogCard key={post.id} post={post} paint={PAINTS[i % 4]} />)}
         </div>
       </div>
     </div>

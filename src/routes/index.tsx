@@ -20,6 +20,13 @@ const AgencyProfile = lazy(() => import('@/pages/public/AgencyProfile'))
 const Blog = lazy(() => import('@/pages/public/Blog'))
 const BlogDetail = lazy(() => import('@/pages/public/BlogDetail'))
 
+const About = lazy(() => import('@/pages/info/About'))
+const Contact = lazy(() => import('@/pages/info/Contact'))
+const FAQ = lazy(() => import('@/pages/info/FAQ'))
+const Privacy = lazy(() => import('@/pages/info/Privacy'))
+const Terms = lazy(() => import('@/pages/info/Terms'))
+const Careers = lazy(() => import('@/pages/info/Careers'))
+
 // Auth pages
 const Login = lazy(() => import('@/pages/auth/Login'))
 const Register = lazy(() => import('@/pages/auth/Register'))
@@ -38,6 +45,7 @@ const UserProfile = lazy(() => import('@/pages/user/Profile'))
 const AgencyDashboard = lazy(() => import('@/pages/agency/Dashboard'))
 const AgencyServices = lazy(() => import('@/pages/agency/Services'))
 const ServiceForm = lazy(() => import('@/pages/agency/ServiceForm'))
+const AgencyAvailability = lazy(() => import('@/pages/agency/Availability'))
 const AgencyBookings = lazy(() => import('@/pages/agency/Bookings'))
 const AgencyBookingDetail = lazy(() => import('@/pages/agency/BookingDetail'))
 const AgencyClients = lazy(() => import('@/pages/agency/Clients'))
@@ -70,6 +78,12 @@ const router = createBrowserRouter([
       { path: '/agencies/:slug', element: withSuspense(<AgencyProfile />) },
       { path: '/blog', element: withSuspense(<Blog />) },
       { path: '/blog/:slug', element: withSuspense(<BlogDetail />) },
+      { path: '/about', element: withSuspense(<About />) },
+      { path: '/contact', element: withSuspense(<Contact />) },
+      { path: '/faq', element: withSuspense(<FAQ />) },
+      { path: '/privacy', element: withSuspense(<Privacy />) },
+      { path: '/terms', element: withSuspense(<Terms />) },
+      { path: '/careers', element: withSuspense(<Careers />) },
     ],
   },
   // Auth routes
@@ -114,6 +128,7 @@ const router = createBrowserRouter([
       { path: '/agency/services', element: withSuspense(<AgencyServices />) },
       { path: '/agency/services/new', element: withSuspense(<ServiceForm />) },
       { path: '/agency/services/:id/edit', element: withSuspense(<ServiceForm />) },
+      { path: '/agency/services/:id/availability', element: withSuspense(<AgencyAvailability />) },
       { path: '/agency/bookings', element: withSuspense(<AgencyBookings />) },
       { path: '/agency/bookings/:id', element: withSuspense(<AgencyBookingDetail />) },
       { path: '/agency/clients', element: withSuspense(<AgencyClients />) },

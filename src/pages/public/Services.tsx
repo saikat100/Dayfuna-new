@@ -8,24 +8,15 @@ import { getCategories } from '@/api/category.api'
 import { ServiceCard } from '@/components/service/ServiceCard'
 import { ServiceFilter } from '@/components/service/ServiceFilter'
 import { Button } from '@/components/ui/Button'
+import { PageBand } from '@/components/common/PageBand'
+import { filtersFromParams, paramsFromFilters, type ListingFilters as FilterState } from '@/lib/listingFilters'
 import type { Service, ServiceCategory } from '@/types'
 
 // ─── Skeleton Card ────────────────────────────────────────────────────────────
 
 function SkeletonCard() {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-pulse">
-      <div className="aspect-video w-full bg-slate-200" />
-      <div className="p-4 flex flex-col gap-3">
-        <div className="h-4 bg-slate-200 rounded w-3/4" />
-        <div className="h-3 bg-slate-200 rounded w-1/2" />
-        <div className="h-3 bg-slate-200 rounded w-1/3" />
-        <div className="flex justify-between items-center pt-1">
-          <div className="h-5 bg-slate-200 rounded w-20" />
-          <div className="h-8 bg-slate-200 rounded w-20" />
-        </div>
-      </div>
-    </div>
+    <div className="rounded-2xl bg-teal-100/70 h-80 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
   )
 }
 
@@ -33,16 +24,16 @@ function SkeletonCard() {
 
 function EmptyState({ onClear }: { onClear: () => void }) {
   return (
-    <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
-      <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-5">
-        <LayoutGrid className="w-9 h-9 text-slate-300" />
+    <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
+      <div className="w-16 h-16 rounded-2xl bg-marigold-100 ring-2 ring-marigold-300 flex items-center justify-center mb-5">
+        <LayoutGrid className="w-8 h-8 text-teal-700" aria-hidden="true" />
       </div>
-      <h3 className="text-lg font-semibold text-slate-800 mb-2">No services found</h3>
-      <p className="text-slate-500 text-sm mb-6 max-w-xs">
-        We couldn't find any services matching your criteria. Try adjusting your filters.
+      <h2 className="font-display text-2xl font-bold text-teal-900 mb-2">No listings match</h2>
+      <p className="text-slate-700 text-sm mb-6 max-w-xs">
+        Nothing matches your search yet. Try a different keyword or clear the filters.
       </p>
       <Button variant="outline" onClick={onClear}>
-        Clear Filters
+        Clear filters
       </Button>
     </div>
   )
@@ -72,44 +63,39 @@ function Pagination({
     pages.push(totalPages)
   }
 
+  const btn =
+    'w-11 h-11 rounded-xl flex items-center justify-center border border-slate-300 bg-white text-slate-800 hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed'
+
   return (
-    <div className="flex items-center justify-center gap-1.5 mt-10">
-      <button
-        onClick={() => onPage(page - 1)}
-        disabled={page === 1}
-        className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label="Previous page"
-      >
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-center gap-1.5 mt-10">
+      <button onClick={() => onPage(page - 1)} disabled={page === 1} className={btn} aria-label="Previous page">
         <ChevronLeft className="w-4 h-4" />
       </button>
       {pages.map((p, i) =>
         p === '...' ? (
-          <span key={`ellipsis-${i}`} className="w-9 h-9 flex items-center justify-center text-slate-400 text-sm">
+          <span key={`ellipsis-${i}`} className="w-8 h-11 flex items-center justify-center text-slate-600 text-sm" aria-hidden="true">
             …
           </span>
         ) : (
           <button
             key={p}
             onClick={() => onPage(p as number)}
-            className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
+            aria-label={`Page ${p}`}
+            aria-current={p === page ? 'page' : undefined}
+            className={`w-11 h-11 rounded-xl text-sm font-bold ${
               p === page
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                ? 'bg-marigold-400 text-teal-950 border border-marigold-600/60'
+                : 'border border-slate-300 bg-white text-slate-800 hover:bg-teal-50'
             }`}
           >
             {p}
           </button>
         )
       )}
-      <button
-        onClick={() => onPage(page + 1)}
-        disabled={page === totalPages}
-        className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label="Next page"
-      >
+      <button onClick={() => onPage(page + 1)} disabled={page === totalPages} className={btn} aria-label="Next page">
         <ChevronRight className="w-4 h-4" />
       </button>
-    </div>
+    </nav>
   )
 }
 
@@ -132,24 +118,6 @@ const SORT_OPTIONS = [
 
 // ─── Component ─────────────────────────────────────────────────────────────────
 
-interface FilterState {
-  categoryId?: string
-  minPrice?: string
-  maxPrice?: string
-  rating?: string
-  sortBy?: string
-}
-
-function filtersFromParams(params: URLSearchParams): FilterState {
-  return {
-    categoryId: params.get('categoryId') ?? undefined,
-    minPrice: params.get('minPrice') ?? undefined,
-    maxPrice: params.get('maxPrice') ?? undefined,
-    rating: params.get('rating') ?? undefined,
-    sortBy: params.get('sortBy') ?? 'latest',
-  }
-}
-
 export default function Services() {
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -166,13 +134,8 @@ export default function Services() {
 
   // Sync URL when filters/search/page change
   useEffect(() => {
-    const params: Record<string, string> = {}
+    const params: Record<string, string> = paramsFromFilters(filters)
     if (debouncedSearch) params.search = debouncedSearch
-    if (filters.categoryId) params.categoryId = filters.categoryId
-    if (filters.minPrice) params.minPrice = filters.minPrice
-    if (filters.maxPrice) params.maxPrice = filters.maxPrice
-    if (filters.rating) params.rating = filters.rating
-    if (filters.sortBy && filters.sortBy !== 'latest') params.sortBy = filters.sortBy
     if (page > 1) params.page = String(page)
     lastWrittenSearch.current = new URLSearchParams(params).toString()
     setSearchParams(params, { replace: true })
@@ -198,6 +161,13 @@ export default function Services() {
     limit: 12,
     search: debouncedSearch || undefined,
     categoryId: filters.categoryId,
+    propertyType: filters.propertyType,
+    city: filters.city,
+    minGuests: filters.minGuests,
+    bedrooms: filters.bedrooms,
+    amenities: filters.amenities,
+    checkIn: filters.checkIn,
+    checkOut: filters.checkOut,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     rating: filters.rating,
@@ -228,21 +198,19 @@ export default function Services() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-20">
-      {/* Page Header */}
-      <div className="bg-teal-900 border-b-4 border-marigold-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <h1 className="font-display text-4xl md:text-5xl font-extrabold text-marigold-400 mb-2">All Services</h1>
-          <p className="text-teal-100">
-            {servicesLoading ? 'Loading...' : `${meta.total} services available`}
-          </p>
-        </div>
-      </div>
+    <div className="bg-paper">
+      <PageBand
+        title="Stays and trips"
+        description={
+          <span role="status" aria-live="polite">
+            {servicesLoading ? 'Loading listings...' : `${meta.total} ${meta.total === 1 ? 'listing' : 'listings'} available`}
+          </span>
+        }
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex gap-7">
-          {/* Sidebar Filter */}
-          <div className="w-64 flex-shrink-0">
+        <div className="flex flex-col lg:flex-row gap-7">
+          <div className="lg:w-72 lg:flex-shrink-0">
             <ServiceFilter
               filters={filters}
               categories={categories}
@@ -251,29 +219,31 @@ export default function Services() {
             />
           </div>
 
-          {/* Main content */}
           <div className="flex-1 min-w-0">
-            {/* Toolbar */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
-              {/* Search */}
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <label htmlFor="listing-search" className="sr-only">Search listings</label>
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600 pointer-events-none" aria-hidden="true" />
                 <input
-                  type="text"
+                  id="listing-search"
+                  type="search"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search services..."
-                  className="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  placeholder="Search apartments, houses, hotels, trips..."
+                  className="w-full min-h-11 pl-9 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
                 />
               </div>
 
-              {/* Sort */}
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                <label htmlFor="listing-sort" className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                  <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+                  <span>Sort</span>
+                </label>
                 <select
+                  id="listing-sort"
                   value={filters.sortBy ?? 'latest'}
                   onChange={(e) => setFilters((f) => ({ ...f, sortBy: e.target.value }))}
-                  className="border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  className="min-h-11 flex-1 border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
                 >
                   {SORT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -284,21 +254,24 @@ export default function Services() {
               </div>
             </div>
 
-            {/* Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {servicesLoading ? (
                 Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
               ) : services.length > 0 ? (
-                services.map((s) => <ServiceCard key={s.id} service={s} />)
+                services.map((s, i) => (
+                  <ServiceCard
+                    key={s.id}
+                    service={s}
+                    paint={(['marigold', 'magenta', 'parrot', 'teal'] as const)[i % 4]}
+                    dates={{ checkIn: filters.checkIn, checkOut: filters.checkOut, guests: filters.minGuests }}
+                  />
+                ))
               ) : (
                 <EmptyState onClear={handleReset} />
               )}
             </div>
 
-            {/* Pagination */}
-            {!servicesLoading && (
-              <Pagination page={page} totalPages={meta.totalPages} onPage={setPage} />
-            )}
+            {!servicesLoading && <Pagination page={page} totalPages={meta.totalPages} onPage={setPage} />}
           </div>
         </div>
       </div>

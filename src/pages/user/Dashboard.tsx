@@ -17,8 +17,8 @@ import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { getBookings } from '@/api/booking.api'
 import type { Booking } from '@/types'
 import { BookingStatus } from '@/types'
-import { formatDate } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { formatDate, formatCurrency, cn } from '@/lib/utils'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 interface DashboardData {
   bookings: Booking[]
@@ -40,32 +40,32 @@ function computeDashboard(bookings: Booking[]): DashboardData {
 
 const quickActions = [
   {
-    label: 'Book a Service',
-    description: 'Browse and book from our service catalog',
+    label: 'Find a stay or trip',
+    description: 'Browse apartments, houses, hotels and travel packages',
     href: '/services',
     icon: BookOpen,
-    color: 'indigo',
+    color: 'teal',
   },
   {
-    label: 'View All Bookings',
-    description: 'Track the status of all your bookings',
+    label: 'View all bookings',
+    description: 'Track the status of every booking',
     href: '/dashboard/bookings',
     icon: Calendar,
-    color: 'emerald',
+    color: 'magenta',
   },
   {
-    label: 'My Profile',
-    description: 'Update your personal information',
+    label: 'My profile',
+    description: 'Update your name, phone and photo',
     href: '/dashboard/profile',
     icon: UserIcon,
-    color: 'amber',
+    color: 'marigold',
   },
 ]
 
 const colorClassMap: Record<string, string> = {
-  indigo: 'bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100',
-  emerald: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100',
-  amber: 'bg-amber-50 text-amber-600 group-hover:bg-amber-100',
+  teal: 'bg-teal-700 text-white',
+  magenta: 'bg-magenta-600 text-white',
+  marigold: 'bg-marigold-400 text-teal-950',
 }
 
 export default function Dashboard() {
@@ -90,15 +90,10 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Welcome row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Welcome back, {user?.name ?? 'User'} 👋
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">{formatDate(new Date().toISOString())}</p>
-        </div>
-      </div>
+      <PageHeader
+        title={`Welcome back, ${user?.name ?? 'guest'}`}
+        description={formatDate(new Date().toISOString())}
+      />
 
       {/* Stats grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -125,24 +120,20 @@ export default function Dashboard() {
           value={
             loading
               ? '—'
-              : new Intl.NumberFormat('en-US', {
-                  style: 'currency',
-                  currency: 'USD',
-                  maximumFractionDigits: 0,
-                }).format(dashboard.totalSpent)
+              : formatCurrency(dashboard.totalSpent, recentBookings[0]?.currency)
           }
           icon={DollarSign}
-          colorScheme="cyan"
+          colorScheme="violet"
         />
       </div>
 
       {/* Recent Bookings */}
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold text-slate-900">Recent Bookings</h2>
+          <h2 className="font-display text-lg font-bold text-slate-900">Recent bookings</h2>
           <Link
             to="/dashboard/bookings"
-            className="text-sm text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1"
+            className="text-sm text-teal-800 hover:text-teal-950 font-bold flex items-center gap-1 min-h-11 underline underline-offset-4 decoration-marigold-500 decoration-2"
           >
             View all <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -151,7 +142,7 @@ export default function Dashboard() {
           {loading ? (
             <div className="flex flex-col divide-y divide-slate-100">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="p-5 animate-pulse flex gap-4">
+                <div key={i} className="p-5 animate-pulse motion-reduce:animate-none flex gap-4" aria-hidden="true">
                   <div className="flex-1 space-y-2">
                     <div className="h-4 bg-slate-200 rounded w-1/3" />
                     <div className="h-3 bg-slate-100 rounded w-1/4" />
@@ -162,13 +153,13 @@ export default function Dashboard() {
             </div>
           ) : recentBookings.length === 0 ? (
             <div className="p-10 text-center">
-              <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No bookings yet.</p>
+              <BookOpen className="w-10 h-10 text-teal-600 mx-auto mb-3" aria-hidden="true" />
+              <p className="text-slate-700 text-sm">No bookings yet. Find somewhere to stay or a trip to take.</p>
               <Link
                 to="/services"
-                className="mt-3 inline-block text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                className="mt-3 inline-flex items-center min-h-11 text-sm text-teal-800 font-bold underline underline-offset-4 decoration-marigold-500 decoration-2"
               >
-                Browse services
+                Browse listings
               </Link>
             </div>
           ) : (
@@ -185,13 +176,13 @@ export default function Dashboard() {
 
       {/* Quick Actions */}
       <div>
-        <h2 className="text-base font-semibold text-slate-900 mb-4">Quick Actions</h2>
+        <h2 className="font-display text-lg font-bold text-slate-900 mb-4">Quick actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {quickActions.map((action) => (
             <Link
               key={action.href}
               to={action.href}
-              className="group bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex items-start gap-4 hover:border-indigo-200 hover:shadow-md transition-all duration-200"
+              className="group bg-white rounded-2xl border border-slate-200 shadow-card p-5 flex items-start gap-4 hover:border-teal-300 hover:shadow-elevated transition-all duration-200"
             >
               <div
                 className={cn(
@@ -202,10 +193,10 @@ export default function Dashboard() {
                 <action.icon className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-900">{action.label}</p>
-                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{action.description}</p>
+                <p className="text-sm font-bold text-slate-900">{action.label}</p>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{action.description}</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-500 mt-0.5 transition-colors flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-teal-700 mt-0.5 transition-colors flex-shrink-0" />
             </Link>
           ))}
         </div>

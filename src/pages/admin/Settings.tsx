@@ -4,44 +4,14 @@ import { PageHeader } from '@/components/admin/PageHeader'
 import { Card, CardHeader, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { ToggleSwitch } from '@/components/admin/controls'
 
 // TODO: Replace mock state with API calls:
 //   GET /admin/settings → fetchPlatformSettings()
 //   PUT /admin/settings → savePlatformSettings(payload)
 // Each card should call its respective endpoint on save.
 
-// ─── Toggle Switch ─────────────────────────────────────────────────────────────
-
-function ToggleSwitch({
-  checked,
-  onChange,
-  disabled,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed ${
-        checked ? 'bg-indigo-600' : 'bg-slate-200'
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-          checked ? 'translate-x-5' : 'translate-x-0'
-        }`}
-      />
-    </button>
-  )
-}
-
-// ─── General Settings Card ─────────────────────────────────────────────────────
+// ─── General Card ─────────────────────────────────────────────────────
 
 function GeneralSettingsCard() {
   // TODO: fetch initial values from API
@@ -64,28 +34,28 @@ function GeneralSettingsCard() {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center">
-            <Globe className="w-4 h-4 text-indigo-600" />
+          <div className="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center">
+            <Globe className="w-4 h-4 text-teal-600" />
           </div>
-          <h2 className="text-base font-semibold text-slate-900">General Settings</h2>
+          <h2 className="text-base font-semibold text-slate-900">General</h2>
         </div>
       </CardHeader>
       <CardBody>
         <div className="space-y-4 max-w-lg">
           <Input
-            label="Site Name"
+            label="Site name"
             value={siteName}
             onChange={(e) => setSiteName(e.target.value)}
-            placeholder="Your platform name"
+            placeholder="Site name"
           />
           <Input
             label="Tagline"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
-            placeholder="A short description of your platform"
+            placeholder="A short line about Dayfuna"
           />
           <Input
-            label="Support Email"
+            label="Support email"
             type="email"
             value={supportEmail}
             onChange={(e) => setSupportEmail(e.target.value)}
@@ -98,10 +68,10 @@ function GeneralSettingsCard() {
               isLoading={saving}
               leftIcon={<Save className="w-4 h-4" />}
             >
-              Save Changes
+              Save changes
             </Button>
             {saved && (
-              <span className="text-sm text-emerald-600 font-medium">Saved!</span>
+              <span className="text-sm text-parrot-800 font-medium" role="status">Saved in this preview only</span>
             )}
           </div>
         </div>
@@ -110,7 +80,7 @@ function GeneralSettingsCard() {
   )
 }
 
-// ─── Commission Settings Card ──────────────────────────────────────────────────
+// ─── Platform commission Card ──────────────────────────────────────────────────
 
 function CommissionSettingsCard() {
   // TODO: fetch initial value from API
@@ -131,17 +101,17 @@ function CommissionSettingsCard() {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-            <DollarSign className="w-4 h-4 text-emerald-600" />
+          <div className="w-8 h-8 rounded-lg bg-parrot-100 flex items-center justify-center">
+            <DollarSign className="w-4 h-4 text-parrot-800" />
           </div>
-          <h2 className="text-base font-semibold text-slate-900">Commission Settings</h2>
+          <h2 className="text-base font-semibold text-slate-900">Platform commission</h2>
         </div>
       </CardHeader>
       <CardBody>
         <div className="space-y-4 max-w-lg">
           <div>
             <Input
-              label="Commission Rate (%)"
+              label="Commission rate (%)"
               type="number"
               min={0}
               max={100}
@@ -150,22 +120,22 @@ function CommissionSettingsCard() {
               onChange={(e) => setCommissionRate(Number(e.target.value))}
               placeholder="10"
             />
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-slate-600">
               This percentage is applied to all completed bookings as the platform commission.
-              Agencies receive the remaining amount after the commission is deducted.
+              Hosts and agencies receive the remaining amount after the commission is deducted.
             </p>
           </div>
 
           <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
             <p className="text-sm text-slate-700">
-              <span className="font-semibold">Example:</span> On a $1,000 booking, Dayfuna
+              <span className="font-semibold">Example:</span> On a booking of 10,000, Dayfuna
               receives{' '}
-              <span className="font-semibold text-emerald-600">
-                ${((1000 * commissionRate) / 100).toFixed(2)}
+              <span className="font-semibold text-parrot-800">
+                {((10000 * commissionRate) / 100).toLocaleString('en-US')}
               </span>{' '}
-              and the agency receives{' '}
-              <span className="font-semibold text-indigo-600">
-                ${(1000 - (1000 * commissionRate) / 100).toFixed(2)}
+              and the host or agency receives{' '}
+              <span className="font-semibold text-teal-800">
+                {(10000 - (10000 * commissionRate) / 100).toLocaleString('en-US')}
               </span>
               .
             </p>
@@ -177,10 +147,10 @@ function CommissionSettingsCard() {
               isLoading={saving}
               leftIcon={<Save className="w-4 h-4" />}
             >
-              Save Changes
+              Save changes
             </Button>
             {saved && (
-              <span className="text-sm text-emerald-600 font-medium">Saved!</span>
+              <span className="text-sm text-parrot-800 font-medium" role="status">Saved in this preview only</span>
             )}
           </div>
         </div>
@@ -210,8 +180,8 @@ function MaintenanceSettingsCard() {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
+          <div className="w-8 h-8 rounded-lg bg-marigold-100 flex items-center justify-center">
+            <AlertTriangle className="w-4 h-4 text-marigold-800" />
           </div>
           <h2 className="text-base font-semibold text-slate-900">Maintenance Mode</h2>
         </div>
@@ -223,24 +193,26 @@ function MaintenanceSettingsCard() {
               checked={maintenanceMode}
               onChange={setMaintenanceMode}
               disabled={saving}
+              label="Maintenance mode"
+              showText={false}
             />
             <div>
               <p className="text-sm font-medium text-slate-800">
                 {maintenanceMode ? 'Maintenance Mode is ON' : 'Maintenance Mode is OFF'}
               </p>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 When enabled, all public-facing pages will display a maintenance message.
-                Admin and agency dashboards remain accessible.
+                Admin and host dashboards remain accessible.
               </p>
             </div>
           </div>
 
           {maintenanceMode && (
-            <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
-              <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-amber-800">
+            <div className="flex items-start gap-3 bg-marigold-50 border border-marigold-200 rounded-lg p-3">
+              <AlertTriangle className="w-4 h-4 text-marigold-800 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-marigold-800">
                 <span className="font-semibold">Warning:</span> Enabling maintenance mode will
-                prevent regular users from accessing the platform. Only enable this for
+                prevent guests from using the platform. Only enable this for
                 scheduled maintenance windows.
               </p>
             </div>
@@ -253,10 +225,10 @@ function MaintenanceSettingsCard() {
               variant={maintenanceMode ? 'destructive' : 'default'}
               leftIcon={<Save className="w-4 h-4" />}
             >
-              Save Changes
+              Save changes
             </Button>
             {saved && (
-              <span className="text-sm text-emerald-600 font-medium">Saved!</span>
+              <span className="text-sm text-parrot-800 font-medium" role="status">Saved in this preview only</span>
             )}
           </div>
         </div>
@@ -271,9 +243,16 @@ export default function AdminSettings() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Platform Settings"
-        description="Configure global platform preferences and behavior"
+        title="Platform settings"
+        description="Global site preferences"
       />
+
+      <div role="note" className="flex items-start gap-3 bg-marigold-50 border border-marigold-300 rounded-lg p-3 max-w-3xl">
+        <AlertTriangle className="w-4 h-4 text-marigold-800 flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-sm text-marigold-900">
+          Preview only: these settings are not yet stored on the server, so changes here do not affect the live site.
+        </p>
+      </div>
 
       <div className="space-y-6 max-w-3xl">
         <GeneralSettingsCard />

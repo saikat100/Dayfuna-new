@@ -18,7 +18,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
         <Icon className="h-8 w-8 text-teal-700" />
       </div>
       <h3 className="font-display text-lg font-bold text-slate-900 mb-1">{title}</h3>
-      {description && <p className="text-sm text-slate-500 max-w-sm mb-4">{description}</p>}
+      {description && <p className="text-sm text-slate-600 max-w-sm mb-4">{description}</p>}
       {action && (
         <Button variant="outline" size="sm" onClick={action.onClick}>
           {action.label}

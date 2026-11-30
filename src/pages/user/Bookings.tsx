@@ -11,12 +11,13 @@ import { getBookings, updateBookingStatus } from '@/api/booking.api'
 import type { Booking } from '@/types'
 import { BookingStatus } from '@/types'
 import { cn } from '@/lib/utils'
+import { PageHeader } from '@/components/admin/PageHeader'
 
 const TABS = [
   { label: 'All', value: '' },
   { label: 'Pending', value: 'PENDING' },
   { label: 'Confirmed', value: 'CONFIRMED' },
-  { label: 'In Progress', value: 'IN_PROGRESS' },
+  { label: 'In progress', value: 'IN_PROGRESS' },
   { label: 'Completed', value: 'COMPLETED' },
   { label: 'Cancelled', value: 'CANCELLED' },
 ] as const
@@ -84,23 +85,20 @@ export default function Bookings() {
 
   return (
     <div className="space-y-6">
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
-        <p className="text-sm text-slate-500 mt-1">Manage and track all your service bookings</p>
-      </div>
+      <PageHeader title="My bookings" description="Track every stay and trip you have booked" />
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 overflow-x-auto pb-1 border-b border-slate-200 scrollbar-none">
+      <div role="group" aria-label="Filter by status" className="flex items-center gap-1 overflow-x-auto pb-1 border-b border-slate-200 scrollbar-none">
         {TABS.map((tab) => (
           <button
             key={tab.value}
             onClick={() => setActiveTab(tab.value)}
+            aria-pressed={activeTab === tab.value}
             className={cn(
-              'px-4 py-2 text-sm font-medium rounded-t-md whitespace-nowrap transition-colors duration-150',
+              'px-4 min-h-11 text-sm font-bold rounded-t-lg whitespace-nowrap transition-colors duration-150',
               activeTab === tab.value
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-teal-900 text-white'
+                : 'text-slate-700 hover:text-teal-900 hover:bg-teal-50'
             )}
           >
             {tab.label}
@@ -111,7 +109,8 @@ export default function Bookings() {
       {/* Search bar */}
       <div className="max-w-sm">
         <Input
-          placeholder="Search by booking # or service…"
+          label="Search bookings"
+          placeholder="Booking number or listing name"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           leftIcon={<Search className="w-4 h-4" />}
@@ -122,7 +121,7 @@ export default function Bookings() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-xl border border-slate-200 p-5 animate-pulse">
+            <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 animate-pulse motion-reduce:animate-none" aria-hidden="true">
               <div className="flex gap-4">
                 <div className="flex-1 space-y-2">
                   <div className="h-4 bg-slate-200 rounded w-2/5" />
@@ -138,15 +137,15 @@ export default function Bookings() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-14 text-center">
-          <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-600 font-medium">No bookings found</p>
-          <p className="text-slate-400 text-sm mt-1">
+        <div className="bg-white rounded-2xl border border-slate-200 p-14 text-center" role="status">
+          <Search className="w-10 h-10 text-teal-600 mx-auto mb-3" aria-hidden="true" />
+          <p className="font-display text-lg font-bold text-slate-900">No bookings found</p>
+          <p className="text-slate-600 text-sm mt-1">
             {debouncedSearch
               ? 'Try a different search term.'
               : activeTab
               ? 'No bookings with this status yet.'
-              : 'You have not made any bookings yet.'}
+              : 'You have not booked anything yet. Browse listings to get started.'}
           </p>
         </div>
       ) : (
@@ -165,21 +164,21 @@ export default function Bookings() {
       {/* Pagination */}
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-700" aria-live="polite">
             Page {pagination.page} of {pagination.totalPages}
           </p>
           <div className="flex gap-2">
             <button
               onClick={pagination.prevPage}
               disabled={!pagination.hasPrev}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-4 min-h-11 rounded-xl border border-slate-300 bg-white text-sm font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
             <button
               onClick={pagination.nextPage}
               disabled={!pagination.hasNext}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-4 min-h-11 rounded-xl border border-slate-300 bg-white text-sm font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>
@@ -192,9 +191,9 @@ export default function Bookings() {
         open={cancelTarget !== null}
         onClose={() => setCancelTarget(null)}
         onConfirm={handleCancelConfirm}
-        title="Cancel Booking"
+        title="Cancel booking"
         description="Are you sure you want to cancel this booking? This action cannot be undone."
-        confirmLabel="Cancel Booking"
+        confirmLabel="Cancel booking"
         isLoading={cancelling}
         variant="danger"
       />

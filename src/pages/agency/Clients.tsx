@@ -23,6 +23,7 @@ interface ClientSummary {
   totalBookings: number
   lastBooking: string
   totalSpent: number
+  currency: string
 }
 
 function buildClientList(bookings: Booking[]): ClientSummary[] {
@@ -45,6 +46,7 @@ function buildClientList(bookings: Booking[]): ClientSummary[] {
         totalBookings: 1,
         lastBooking: b.createdAt,
         totalSpent: Number(b.totalAmount),
+        currency: b.currency,
       })
     }
   }
@@ -71,18 +73,19 @@ export default function AgencyClients() {
   const paginated = filtered.slice((page - 1) * limit, page * limit)
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       <PageHeader
-        title="Clients"
-        description="Everyone who has booked your services"
+        title="Guests"
+        description="Everyone who has booked one of your listings."
       />
 
       <div className="max-w-sm">
         <Input
+          aria-label="Search guests"
           placeholder="Search by name or email..."
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1) }}
-          leftIcon={<Search className="h-4 w-4 text-slate-400" />}
+          leftIcon={<Search className="h-4 w-4 text-slate-600" />}
         />
       </div>
 
@@ -107,33 +110,33 @@ export default function AgencyClients() {
       ) : paginated.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No clients yet"
-          description="Clients will appear here once they book your services."
+          title="No guests yet"
+          description="Guests will appear here once they book one of your listings."
         />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paginated.map(client => (
-              <Card key={client.userId} className="hover:shadow-md transition-shadow">
+              <Card key={client.userId} className="hover:shadow-elevated transition-shadow">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-3 mb-4">
                     <Avatar src={client.avatar} name={client.name} size="md" />
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900 truncate">{client.name}</p>
-                      <p className="text-xs text-slate-500 truncate">{client.email}</p>
+                      <p className="text-xs text-slate-600 truncate">{client.email}</p>
                     </div>
                   </div>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Total Bookings</span>
+                      <span className="text-slate-600">Bookings</span>
                       <Badge variant="default">{client.totalBookings}</Badge>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Total Spent</span>
-                      <span className="font-semibold text-slate-900">{formatCurrency(client.totalSpent)}</span>
+                      <span className="text-slate-600">Total spent</span>
+                      <span className="font-semibold text-teal-900">{formatCurrency(client.totalSpent, client.currency)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Last Booking</span>
+                      <span className="text-slate-600">Last booking</span>
                       <span className="text-slate-700">{formatDate(client.lastBooking)}</span>
                     </div>
                   </div>

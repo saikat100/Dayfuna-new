@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, useNavigate } from 'react-router-dom'
-import { Mail, Lock, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Mail, Lock } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { UserRole } from '@/types'
+import { AuthField, PasswordField, FormAlert, SubmitButton, AuthHeading, authLink } from '@/components/auth/AuthFields'
 
 // ─── Schema ──────────────────────────────────────────────────────────────────
 
@@ -28,9 +29,16 @@ const redirectMap: Record<UserRole, string> = {
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login, isLoading, user } = useAuth()
 
-  const [showPassword, setShowPassword] = useState(false)
+  // Guests sent here from a listing go back to it (with their dates) after signing in.
+  const from = (location.state as { from?: { pathname?: string; search?: string } } | null)?.from
+  const returnTo =
+    from?.pathname && from.pathname.startsWith('/') && !from.pathname.startsWith('//')
+      ? `${from.pathname}${from.search ?? ''}`
+      : null
+
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -45,7 +53,7 @@ export default function Login() {
     setFormError(null)
     try {
       const role = await login(data.email, data.password)
-      navigate(redirectMap[role] ?? '/')
+      navigate(role === 'USER' && returnTo ? returnTo : (redirectMap[role] ?? '/'))
     } catch (err: unknown) {
       const message = (err as any)?.message
       const status = (err as any)?.status
@@ -61,122 +69,50 @@ export default function Login() {
 
   // If already logged in when the component mounts, redirect immediately.
   if (user) {
-    navigate(redirectMap[user.role] ?? '/', { replace: true })
+    navigate(user.role === 'USER' && returnTo ? returnTo : (redirectMap[user.role] ?? '/'), { replace: true })
     return null
   }
 
   return (
     <div className="w-full">
-      {/* Heading */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-slate-900">Welcome back</h2>
-        <p className="mt-1 text-sm text-slate-500">Sign in to your Dayfuna account</p>
-      </div>
+      <AuthHeading title="Welcome back">Sign in to your Dayfuna account</AuthHeading>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-        {/* Email */}
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
-            Email address
-          </label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Mail className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              {...register('email')}
-              className={`block w-full rounded-lg border pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                errors.email
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-          </div>
-          {errors.email && (
-            <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
-          )}
-        </div>
+        <AuthField
+          id="email"
+          label="Email address"
+          icon={Mail}
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register('email')}
+        />
 
-        {/* Password */}
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <Link
-              to="/forgot-password"
-              className="text-xs text-indigo-600 hover:text-indigo-700 font-medium transition-colors"
-            >
+        <PasswordField
+          id="password"
+          label="Password"
+          icon={Lock}
+          autoComplete="current-password"
+          placeholder="Your password"
+          error={errors.password?.message}
+          labelAside={
+            <Link to="/forgot-password" className="text-sm font-bold text-teal-800 underline underline-offset-4 decoration-marigold-500 decoration-2 inline-flex items-center min-h-11">
               Forgot password?
             </Link>
-          </div>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <Lock className="h-4 w-4 text-slate-400" />
-            </span>
-            <input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              placeholder="••••••••"
-              {...register('password')}
-              className={`block w-full rounded-lg border pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-                errors.password
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 transition-colors"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          {errors.password && (
-            <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
-          )}
-        </div>
+          }
+          {...register('password')}
+        />
 
-        {/* Error alert */}
-        {formError && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-            <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-red-700">{formError}</p>
-          </div>
-        )}
+        {formError && <FormAlert>{formError}</FormAlert>}
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-marigold-400 border border-marigold-600/60 px-4 py-2.5 text-sm font-bold text-teal-950 shadow-sm hover:bg-marigold-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Signing in…
-            </>
-          ) : (
-            'Sign in'
-          )}
-        </button>
+        <SubmitButton loading={isLoading} loadingText="Signing in…">Sign in</SubmitButton>
       </form>
 
-      {/* Register link */}
-      <p className="mt-6 text-center text-sm text-slate-500">
-        Don&apos;t have an account?{' '}
-        <Link
-          to="/register"
-          className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-        >
-          Register here
+      <p className="mt-6 text-center text-sm text-slate-700">
+        New to Dayfuna?{' '}
+        <Link to="/register" className={authLink}>
+          Create an account
         </Link>
       </p>
     </div>

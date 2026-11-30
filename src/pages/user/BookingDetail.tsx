@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import {
   ArrowLeft,
   Calendar,
@@ -12,6 +12,7 @@ import {
   CreditCard,
   Check,
   Clock,
+  XCircle,
 } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { StatusBadge } from '@/components/dashboard/StatusBadge'
@@ -23,13 +24,16 @@ import type { Booking, BookingDocument } from '@/types'
 import { BookingStatus, PaymentStatus } from '@/types'
 import { formatDate, formatCurrency, cn } from '@/lib/utils'
 import apiClient from '@/api/client'
+import { uploadBookingDocument } from '@/api/document.api'
+import { StayDetails } from '@/components/booking/StaySummary'
+import { formatDay, locationLine, mapsUrl, CANCELLATION_LABEL, CANCELLATION_TEXT } from '@/lib/stay'
 
-// ─── Status Timeline ──────────────────────────────────────────────────────────
+// ─── Status timeline ──────────────────────────────────────────────────────────
 
 const TIMELINE_STEPS = [
   { status: 'PENDING', label: 'Pending', icon: Clock },
   { status: 'CONFIRMED', label: 'Confirmed', icon: Check },
-  { status: 'IN_PROGRESS', label: 'In Progress', icon: Clock },
+  { status: 'IN_PROGRESS', label: 'In progress', icon: Clock },
   { status: 'COMPLETED', label: 'Completed', icon: Check },
 ] as const
 
@@ -51,24 +55,24 @@ function StatusTimeline({ status }: { status: BookingStatus }) {
 
   return (
     <div className="w-full">
-      <div className="flex items-center">
+      <ol className="flex items-center" aria-label="Booking progress">
         {TIMELINE_STEPS.map((step, idx) => {
           const isDone = !isCancelled && idx < activeIdx
           const isCurrent = !isCancelled && idx === activeIdx
           const isPending = isCancelled || idx > activeIdx
 
           return (
-            <div key={step.status} className="flex-1 flex items-center">
+            <li key={step.status} className="flex-1 flex items-center" aria-current={isCurrent ? 'step' : undefined}>
               {/* Circle */}
               <div className="flex flex-col items-center flex-shrink-0">
                 <div
                   className={cn(
                     'w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors',
                     isDone
-                      ? 'bg-indigo-600 border-indigo-600 text-white'
+                      ? 'bg-teal-700 border-teal-700 text-white'
                       : isCurrent
-                      ? 'bg-white border-indigo-600 text-indigo-600'
-                      : 'bg-white border-slate-200 text-slate-300'
+                      ? 'bg-marigold-100 border-marigold-500 text-teal-900'
+                      : 'bg-white border-slate-300 text-slate-500'
                   )}
                 >
                   {isDone ? (
@@ -80,7 +84,7 @@ function StatusTimeline({ status }: { status: BookingStatus }) {
                 <span
                   className={cn(
                     'text-xs mt-1.5 font-medium whitespace-nowrap',
-                    isCurrent ? 'text-indigo-600' : isDone ? 'text-slate-600' : 'text-slate-400'
+                    isCurrent ? 'text-teal-900 font-bold' : isDone ? 'text-slate-700' : 'text-slate-500'
                   )}
                 >
                   {step.label}
@@ -92,18 +96,18 @@ function StatusTimeline({ status }: { status: BookingStatus }) {
                 <div
                   className={cn(
                     'flex-1 h-0.5 mx-2 mb-5 rounded transition-colors',
-                    idx < activeIdx && !isCancelled ? 'bg-indigo-600' : 'bg-slate-200'
+                    idx < activeIdx && !isCancelled ? 'bg-teal-700' : 'bg-slate-200'
                   )}
                 />
               )}
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ol>
 
       {isCancelled && (
-        <div className="mt-3 flex items-center gap-2 text-red-500 text-xs font-medium">
-          <div className="w-2 h-2 rounded-full bg-red-500" />
+        <div className="mt-3 flex items-center gap-2 text-red-700 text-sm font-bold" role="status">
+          <XCircle className="w-4 h-4" aria-hidden="true" />
           This booking was cancelled
         </div>
       )}
@@ -120,7 +124,7 @@ function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
     COMPLETED: { variant: 'success', label: 'Completed' },
     FAILED: { variant: 'danger', label: 'Failed' },
     REFUNDED: { variant: 'info', label: 'Refunded' },
-    PARTIALLY_REFUNDED: { variant: 'secondary', label: 'Partial Refund' },
+    PARTIALLY_REFUNDED: { variant: 'secondary', label: 'Partial refund' },
   }
   const cfg = map[status]
   return <Badge variant={cfg.variant}>{cfg.label}</Badge>
@@ -130,6 +134,8 @@ function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 
 export default function BookingDetail() {
   const { id } = useParams<{ id: string }>()
+  const location = useLocation()
+  const justBooked = !!(location.state as { justBooked?: boolean } | null)?.justBooked
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploadFile, setUploadFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -148,12 +154,7 @@ export default function BookingDetail() {
     if (!uploadFile || !booking) return
     setUploading(true)
     try {
-      const formData = new FormData()
-      formData.append('file', uploadFile)
-      formData.append('bookingId', String(booking.id))
-      await apiClient.post(`/bookings/${booking.id}/documents`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      await uploadBookingDocument(booking.id, uploadFile)
       setUploadFile(null)
       if (fileInputRef.current) fileInputRef.current.value = ''
       refetch()
@@ -164,7 +165,7 @@ export default function BookingDetail() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
+      <div className="space-y-6 animate-pulse motion-reduce:animate-none" aria-busy="true">
         <div className="h-6 w-24 bg-slate-200 rounded" />
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="space-y-4">
@@ -183,8 +184,8 @@ export default function BookingDetail() {
   if (!booking) {
     return (
       <div className="text-center py-20">
-        <p className="text-slate-500">Booking not found.</p>
-        <Link to="/dashboard/bookings" className="mt-4 inline-block text-indigo-600 text-sm font-medium">
+        <p className="text-slate-700">Booking not found.</p>
+        <Link to="/dashboard/bookings" className="mt-4 inline-flex items-center min-h-11 text-teal-800 text-sm font-bold underline underline-offset-4 decoration-marigold-500 decoration-2">
           Back to bookings
         </Link>
       </div>
@@ -198,11 +199,17 @@ export default function BookingDetail() {
       {/* Back */}
       <Link
         to="/dashboard/bookings"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 font-medium transition-colors"
+        className="inline-flex items-center gap-1.5 min-h-11 text-sm text-teal-800 hover:text-teal-950 font-bold transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        Back to Bookings
+        Back to bookings
       </Link>
+
+      {justBooked && booking.status === 'PENDING' && (
+        <p role="status" className="rounded-xl border border-parrot-300 bg-parrot-50 px-4 py-3 text-sm text-parrot-900 font-semibold">
+          Your request is sent. The host will review it and confirm. You will see the status change here.
+        </p>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         {/* ── Left Column ─────────────────────────────────────────────────── */}
@@ -211,9 +218,9 @@ export default function BookingDetail() {
           <Card>
             <CardBody className="space-y-4">
               <div className="flex items-start justify-between gap-3 flex-wrap">
-                <h2 className="text-lg font-bold text-slate-900 leading-tight">
-                  {service?.title ?? 'Service'}
-                </h2>
+                <h1 className="font-display text-2xl font-extrabold text-teal-900 leading-tight">
+                  {service?.title ?? 'Listing'}
+                </h1>
                 <StatusBadge status={booking.status} />
               </div>
               <div className="flex items-center gap-2 text-sm text-slate-500">
@@ -226,24 +233,53 @@ export default function BookingDetail() {
           {/* Status timeline */}
           <Card>
             <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Status Timeline</h3>
+              <h2 className="font-display text-base font-bold text-slate-900">Status timeline</h2>
             </CardHeader>
             <CardBody>
               <StatusTimeline status={booking.status} />
             </CardBody>
           </Card>
 
+          {/* Stay: dates, guests and price */}
+          {(booking.checkIn || booking.guests) && (
+            <Card>
+              <CardHeader>
+                <h2 className="font-display text-base font-bold text-slate-900">{booking.checkIn ? 'Your stay' : 'Your trip'}</h2>
+              </CardHeader>
+              <CardBody className="space-y-4">
+                <StayDetails booking={booking} />
+                {service && (locationLine(service, true) || service.address) && (
+                  <div className="border-t border-slate-200 pt-3 text-sm">
+                    <p className="text-slate-700">Where</p>
+                    <p className="font-semibold text-slate-900">{[service.address, locationLine(service, true)].filter(Boolean).join(', ')}</p>
+                    {mapsUrl(service) && (
+                      <a href={mapsUrl(service)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 text-teal-800 font-bold underline underline-offset-4 decoration-marigold-500 decoration-2">
+                        Open in Maps
+                      </a>
+                    )}
+                  </div>
+                )}
+                {service?.cancellationPolicy && (
+                  <p className="border-t border-slate-200 pt-3 text-sm text-slate-800">
+                    <span className="font-bold">{CANCELLATION_LABEL[service.cancellationPolicy]} cancellation.</span>{' '}
+                    {CANCELLATION_TEXT[service.cancellationPolicy]}
+                  </p>
+                )}
+              </CardBody>
+            </Card>
+          )}
+
           {/* Service info */}
           <Card>
             <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Service Details</h3>
+              <h2 className="font-display text-base font-bold text-slate-900">Listing details</h2>
             </CardHeader>
             <CardBody className="space-y-4">
               {service?.thumbnail && (
                 <img
                   src={service.thumbnail}
                   alt={service.title}
-                  className="w-full h-36 object-cover rounded-lg border border-slate-100"
+                  className="w-full h-48 object-cover rounded-lg border border-slate-100"
                 />
               )}
               <div>
@@ -255,29 +291,31 @@ export default function BookingDetail() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">Price</span>
-                <span className="font-bold text-slate-900">
-                  {formatCurrency(booking.totalAmount, booking.currency)}
-                </span>
-              </div>
+              {!booking.checkIn && !booking.guests && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-600">Total</span>
+                  <span className="font-bold text-slate-900">
+                    {formatCurrency(booking.totalAmount, booking.currency)}
+                  </span>
+                </div>
+              )}
             </CardBody>
           </Card>
 
           {/* Booking details */}
           <Card>
             <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Booking Info</h3>
+              <h2 className="font-display text-base font-bold text-slate-900">Booking info</h2>
             </CardHeader>
             <CardBody className="space-y-3 text-sm">
-              {booking.scheduledDate && (
+              {booking.scheduledDate && !booking.checkIn && (
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-slate-500">
                     <Calendar className="w-4 h-4" />
-                    Scheduled Date
+                    Preferred start date
                   </div>
                   <span className="font-medium text-slate-800 text-right">
-                    {formatDate(booking.scheduledDate)}
+                    {formatDay(booking.scheduledDate)}
                   </span>
                 </div>
               )}
@@ -287,7 +325,7 @@ export default function BookingDetail() {
               </div>
               {booking.notes && (
                 <div className="pt-2 border-t border-slate-100">
-                  <p className="text-xs text-slate-400 uppercase tracking-wide font-medium mb-1">Notes</p>
+                  <p className="text-xs text-slate-600 uppercase tracking-wide font-bold mb-1">Notes</p>
                   <p className="text-slate-700 leading-relaxed">{booking.notes}</p>
                 </div>
               )}
@@ -300,7 +338,7 @@ export default function BookingDetail() {
           {/* Payment card */}
           <Card>
             <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Payment</h3>
+              <h2 className="font-display text-base font-bold text-slate-900">Payment</h2>
             </CardHeader>
             <CardBody className="space-y-3 text-sm">
               {payment ? (
@@ -331,13 +369,13 @@ export default function BookingDetail() {
                     </div>
                   )}
                   {payment.transactionId && (
-                    <div className="pt-2 border-t border-slate-100 text-xs text-slate-400">
+                    <div className="pt-2 border-t border-slate-100 text-xs text-slate-600">
                       Txn: <span className="font-mono">{payment.transactionId}</span>
                     </div>
                   )}
                 </>
               ) : (
-                <p className="text-slate-400 text-sm">No payment information available.</p>
+                <p className="text-slate-600 text-sm">No payment information available.</p>
               )}
             </CardBody>
           </Card>
@@ -345,7 +383,7 @@ export default function BookingDetail() {
           {/* Documents */}
           <Card>
             <CardHeader>
-              <h3 className="text-sm font-semibold text-slate-700">Documents</h3>
+              <h2 className="font-display text-base font-bold text-slate-900">Documents</h2>
             </CardHeader>
             <CardBody className="space-y-4">
               {documents.length > 0 ? (
@@ -356,14 +394,14 @@ export default function BookingDetail() {
                       className="flex items-center justify-between gap-3 bg-slate-50 rounded-lg px-3 py-2"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                        <FileText className="w-4 h-4 text-slate-600 flex-shrink-0" />
                         <span className="text-sm text-slate-700 truncate">{doc.name}</span>
                       </div>
                       <a
                         href={doc.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-indigo-600 hover:text-indigo-700 font-medium flex-shrink-0"
+                        className="text-sm text-teal-800 hover:text-teal-950 font-bold underline underline-offset-4 flex-shrink-0 min-h-11 inline-flex items-center"
                       >
                         View
                       </a>
@@ -371,7 +409,7 @@ export default function BookingDetail() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-400">No documents uploaded.</p>
+                <p className="text-sm text-slate-600">No documents uploaded yet.</p>
               )}
 
               {/* Upload */}
@@ -379,6 +417,7 @@ export default function BookingDetail() {
                 <input
                   ref={fileInputRef}
                   type="file"
+                  aria-label="Choose a document to upload"
                   className="hidden"
                   onChange={handleFileChange}
                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
@@ -388,6 +427,7 @@ export default function BookingDetail() {
                     <span className="text-sm text-slate-700 truncate flex-1">{uploadFile.name}</span>
                     <Button
                       size="sm"
+                      className="min-h-11"
                       onClick={handleUpload}
                       isLoading={uploading}
                       leftIcon={<Upload className="w-3.5 h-3.5" />}
@@ -395,11 +435,12 @@ export default function BookingDetail() {
                       Upload
                     </Button>
                     <button
+                      type="button"
                       onClick={() => {
                         setUploadFile(null)
                         if (fileInputRef.current) fileInputRef.current.value = ''
                       }}
-                      className="text-slate-400 hover:text-slate-600 text-xs"
+                      className="text-slate-700 hover:text-slate-900 text-sm font-medium min-h-11 px-2 underline underline-offset-4"
                     >
                       Remove
                     </button>
@@ -408,10 +449,11 @@ export default function BookingDetail() {
                   <Button
                     variant="outline"
                     size="sm"
+                    className="min-h-11"
                     onClick={() => fileInputRef.current?.click()}
                     leftIcon={<Upload className="w-3.5 h-3.5" />}
                   >
-                    Upload Document
+                    Upload document
                   </Button>
                 )}
               </div>
@@ -422,7 +464,7 @@ export default function BookingDetail() {
           {agency && (
             <Card>
               <CardHeader>
-                <h3 className="text-sm font-semibold text-slate-700">Agency Contact</h3>
+                <h2 className="font-display text-base font-bold text-slate-900">Host contact</h2>
               </CardHeader>
               <CardBody className="space-y-4">
                 <div className="flex items-center gap-3">
@@ -433,8 +475,8 @@ export default function BookingDetail() {
                       className="w-12 h-12 rounded-full object-cover border border-slate-200"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center">
-                      <Building2 className="w-5 h-5 text-indigo-600" />
+                    <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center">
+                      <Building2 className="w-5 h-5 text-teal-700" />
                     </div>
                   )}
                   <div>
@@ -448,18 +490,18 @@ export default function BookingDetail() {
                   {agency.email && (
                     <a
                       href={`mailto:${agency.email}`}
-                      className="flex items-center gap-2 text-slate-600 hover:text-indigo-600 transition-colors"
+                      className="flex items-center gap-2 text-slate-600 hover:text-teal-800 transition-colors min-h-11"
                     >
-                      <Mail className="w-4 h-4 text-slate-400" />
+                      <Mail className="w-4 h-4 text-slate-600" />
                       {agency.email}
                     </a>
                   )}
                   {agency.phone && (
                     <a
                       href={`tel:${agency.phone}`}
-                      className="flex items-center gap-2 text-slate-600 hover:text-indigo-600 transition-colors"
+                      className="flex items-center gap-2 text-slate-600 hover:text-teal-800 transition-colors min-h-11"
                     >
-                      <Phone className="w-4 h-4 text-slate-400" />
+                      <Phone className="w-4 h-4 text-slate-600" />
                       {agency.phone}
                     </a>
                   )}

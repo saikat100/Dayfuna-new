@@ -65,7 +65,7 @@ export default function Sidebar({
         )}
         <button
           className={cn(
-            'lg:hidden p-1.5 rounded-lg transition-colors',
+            'lg:hidden p-2.5 -mr-1 rounded-lg transition-colors',
             dark
               ? 'text-teal-200 hover:text-white hover:bg-teal-800'
               : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
@@ -78,7 +78,7 @@ export default function Sidebar({
       </div>
 
       {/* Nav items */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3">
+      <nav className="flex-1 overflow-y-auto py-4 px-3" aria-label="Dashboard">
         <ul className="space-y-0.5">
           {items.map((item) => {
             const Icon = item.icon
@@ -88,15 +88,16 @@ export default function Sidebar({
                 <Link
                   to={item.href}
                   onClick={onMobileClose}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150',
+                    'flex items-center gap-3 px-3 min-h-11 rounded-xl text-sm font-medium transition-all duration-150',
                     active
                       ? dark
                         ? 'bg-marigold-400 text-teal-950 font-bold'
-                        : 'bg-teal-50 text-teal-800 font-bold'
+                        : 'bg-teal-900 text-white font-bold'
                       : dark
                         ? 'text-teal-100 hover:text-white hover:bg-teal-800'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                        : 'text-slate-700 hover:text-teal-900 hover:bg-teal-50'
                   )}
                 >
                   <Icon size={18} className="flex-shrink-0" />
@@ -120,7 +121,7 @@ export default function Sidebar({
       {/* Footer */}
       {!collapsed && (
         <div className={cn('px-4 py-3 border-t', dark ? 'border-teal-800' : 'border-slate-200')}>
-          <p className={cn('text-xs', dark ? 'text-teal-200' : 'text-slate-500')}>© 2024 Dayfuna</p>
+          <p className={cn('text-xs', dark ? 'text-teal-200' : 'text-slate-600')}>&copy; {new Date().getFullYear()} Dayfuna</p>
         </div>
       )}
     </div>
@@ -139,9 +140,11 @@ export default function Sidebar({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out lg:hidden shadow-2xl',
+          'fixed inset-y-0 left-0 z-40 w-64 transform transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:hidden shadow-2xl',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
+        aria-label="Dashboard menu"
+        inert={!mobileOpen ? true : undefined}
       >
         {sidebarContent}
       </aside>

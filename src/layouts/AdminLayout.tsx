@@ -10,7 +10,6 @@ import {
   Image,
   Settings,
   Menu,
-  Bell,
   ChevronDown,
   LogOut,
   User,
@@ -23,10 +22,10 @@ import logo from '@/assets/logo.png'
 const sidebarItems = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Agencies', href: '/admin/agencies', icon: Building2 },
+  { label: 'Hosts & agencies', href: '/admin/agencies', icon: Building2 },
   { label: 'Bookings', href: '/admin/bookings', icon: Calendar },
-  { label: 'Services', href: '/admin/services', icon: Briefcase },
-  { label: 'Blogs', href: '/admin/blogs', icon: BookOpen },
+  { label: 'Listings', href: '/admin/services', icon: Briefcase },
+  { label: 'Blog posts', href: '/admin/blogs', icon: BookOpen },
   { label: 'Banners', href: '/admin/banners', icon: Image },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ]
@@ -59,7 +58,7 @@ function DarkSidebar({
           <img src={logo} alt="Dayfuna" className="h-7 w-auto" />
         </Link>
         <button
-          className="lg:hidden p-1 rounded-md text-teal-200 hover:text-slate-200"
+          className="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-md text-teal-100 hover:bg-teal-800 hover:text-white"
           onClick={onClose}
           aria-label="Close sidebar"
         >
@@ -68,7 +67,7 @@ function DarkSidebar({
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2">
+      <nav className="flex-1 overflow-y-auto py-3 px-2" aria-label="Admin">
         <ul className="space-y-0.5">
           {sidebarItems.map((item) => {
             const Icon = item.icon
@@ -78,7 +77,8 @@ function DarkSidebar({
                 <Link
                   to={item.href}
                   onClick={onClose}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150 ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex items-center gap-3 px-3 min-h-[44px] rounded-lg text-sm transition-colors duration-150 ${
                     active
                       ? 'bg-marigold-400 text-teal-950 font-bold'
                       : 'text-teal-100 hover:bg-teal-800 hover:text-white'
@@ -152,14 +152,14 @@ export default function AdminLayout() {
     : 'AD'
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="min-h-screen bg-paper">
       <DarkSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
 
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Header */}
         <header className="sticky top-0 z-10 bg-teal-950 border-b-[3px] border-marigold-400 h-16 flex items-center gap-4 px-4 sm:px-6">
           <button
-            className="lg:hidden p-2 rounded-md text-teal-100 hover:bg-teal-800 hover:text-white transition-colors"
+            className="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-md text-teal-100 hover:bg-teal-800 hover:text-white transition-colors"
             onClick={() => setMobileOpen(true)}
             aria-label="Open sidebar"
           >
@@ -168,11 +168,11 @@ export default function AdminLayout() {
 
           {/* Title / breadcrumb */}
           <div className="flex-1 hidden sm:flex items-center gap-1.5 text-sm text-teal-200">
-            <span className="text-white font-semibold text-base mr-2">Admin Panel</span>
-            {breadcrumbs.length > 0 && <span className="text-teal-400">/</span>}
+            <span className="text-white font-display font-bold text-base mr-2">Admin</span>
+            {breadcrumbs.length > 0 && <span className="text-teal-300">/</span>}
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-1.5">
-                {idx > 0 && <span className="text-teal-400">/</span>}
+                {idx > 0 && <span className="text-teal-300">/</span>}
                 <span
                   className={
                     idx === breadcrumbs.length - 1
@@ -187,20 +187,19 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
-            <button className="relative p-2 rounded-md text-teal-100 hover:bg-teal-800 hover:text-white transition-colors">
-              <Bell size={20} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-600" />
-            </button>
-
+            
             <div ref={dropdownRef} className="relative">
               <button
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-teal-800 transition-colors"
+                className="flex items-center gap-2 px-2 min-h-[44px] rounded-lg hover:bg-teal-800 transition-colors"
+                aria-haspopup="menu"
+                aria-expanded={dropdownOpen}
+                aria-label="Account menu"
                 onClick={() => setDropdownOpen((o) => !o)}
               >
                 <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-marigold-400 text-teal-950 text-xs font-bold">
                   {initials}
                 </span>
-                <span className="hidden sm:block text-sm font-medium text-slate-200 max-w-[120px] truncate">
+                <span className="hidden sm:block text-sm font-medium text-teal-50 max-w-[120px] truncate">
                   {user?.name ?? 'Admin'}
                 </span>
                 <ChevronDown size={16} className="text-teal-200" />
@@ -216,7 +215,7 @@ export default function AdminLayout() {
                   </div>
                   <Link
                     to="/admin/settings"
-                    className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    className="flex items-center gap-2 px-4 min-h-[44px] text-sm text-slate-700 hover:bg-slate-50"
                     onClick={() => setDropdownOpen(false)}
                   >
                     <User size={16} />
@@ -224,7 +223,7 @@ export default function AdminLayout() {
                   </Link>
                   <hr className="my-1 border-slate-100" />
                   <button
-                    className="flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                    className="flex w-full items-center gap-2 px-4 min-h-[44px] text-sm text-red-700 hover:bg-red-50"
                     onClick={() => { setDropdownOpen(false); logout() }}
                   >
                     <LogOut size={16} />
@@ -236,7 +235,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main" className="flex-1 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

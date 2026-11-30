@@ -19,7 +19,8 @@ import { getServices } from '@/api/service.api'
 import { ServiceCard } from '@/components/service/ServiceCard'
 import { Badge } from '@/components/ui/Badge'
 import { cn, formatDate } from '@/lib/utils'
-import type { Agency, Service, Review } from '@/types'
+import type { Agency, Service } from '@/types'
+import { PaintedFrame } from '@/components/frame/PaintedFrame'
 
 // ─── Tab Type ──────────────────────────────────────────────────────────────────
 
@@ -30,91 +31,39 @@ type Tab = 'services' | 'reviews' | 'about'
 function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' }) {
   const cls = size === 'md' ? 'w-4 h-4' : 'w-3.5 h-3.5'
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-0.5" aria-hidden="true">
       {[1, 2, 3, 4, 5].map((s) => (
         <Star
           key={s}
-          className={cn(cls, s <= Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200')}
+          className={cn(cls, s <= Math.round(rating) ? 'fill-marigold-400 text-marigold-600' : 'fill-slate-100 text-slate-400')}
         />
       ))}
     </div>
   )
 }
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
-
 function StatItem({ label, value, icon: Icon }: { label: string; value: string | number; icon: React.ElementType }) {
   return (
-    <div className="flex flex-col items-center gap-1 py-4 px-6">
-      <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center mb-1">
-        <Icon className="w-5 h-5 text-indigo-600" />
+    <div className="flex items-center gap-3 py-4 px-5">
+      <Icon className="w-5 h-5 text-teal-700 flex-shrink-0" aria-hidden="true" />
+      <div>
+        <div className="font-display text-xl font-extrabold text-slate-900 leading-none">{value}</div>
+        <div className="text-xs text-slate-700 mt-1">{label}</div>
       </div>
-      <span className="text-2xl font-bold text-slate-900">{value}</span>
-      <span className="text-xs text-slate-500">{label}</span>
     </div>
   )
 }
-
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 function AgencyProfileSkeleton() {
   return (
-    <div className="animate-pulse">
-      <div className="h-52 bg-slate-200" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14 pb-8">
-        <div className="flex items-end gap-5 mb-6">
-          <div className="w-28 h-28 rounded-2xl bg-slate-300 border-4 border-white" />
-          <div className="pb-2 space-y-2 flex-1">
-            <div className="h-6 bg-slate-200 rounded w-48" />
-            <div className="h-4 bg-slate-200 rounded w-32" />
-          </div>
-        </div>
-        <div className="h-16 bg-slate-200 rounded-2xl mb-6" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className="bg-paper min-h-screen animate-pulse motion-reduce:animate-none" aria-busy="true" aria-label="Loading profile">
+      <div className="h-64 bg-teal-800" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="h-24 bg-teal-100/70 rounded-2xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="aspect-video bg-slate-200 rounded-xl" />
+            <div key={i} className="h-72 bg-teal-100/70 rounded-2xl" />
           ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ─── Review Item ──────────────────────────────────────────────────────────────
-
-function ReviewItem({ review }: { review: Review }) {
-  const initials = review.user?.name
-    ? review.user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-    : 'U'
-
-  return (
-    <div className="border-b border-slate-100 last:border-0 py-5">
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-teal-700 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
-          {review.user?.avatar ? (
-            <img src={review.user.avatar} alt={review.user.name} className="w-full h-full object-cover rounded-full" />
-          ) : initials}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-sm font-semibold text-slate-900 truncate">
-              {review.user?.name ?? 'Anonymous'}
-            </span>
-            <span className="text-xs text-slate-400 flex-shrink-0">{formatDate(review.createdAt)}</span>
-          </div>
-          <StarRating rating={review.rating} size="sm" />
-          {review.comment && (
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">{review.comment}</p>
-          )}
-          {review.reply && (
-            <div className="mt-3 ml-3 pl-3 border-l-2 border-indigo-200">
-              <div className="flex items-center gap-1.5 mb-1">
-                <MessageSquare className="w-3.5 h-3.5 text-indigo-500" />
-                <span className="text-xs font-semibold text-indigo-600">Agency reply</span>
-              </div>
-              <p className="text-sm text-slate-600 leading-relaxed">{review.reply}</p>
-            </div>
-          )}
         </div>
       </div>
     </div>
@@ -134,15 +83,20 @@ export default function AgencyProfile() {
 
   const agency = (agencyData as any)?.data ?? agencyData as Agency | null
 
-  const { data: servicesData, loading: servicesLoading } = useApi<{ data: Service[] }>(
-    () => getServices({ limit: 20 }),
-    { immediate: !!agency, deps: [agency?.id] }
+  const [page, setPage] = useState(1)
+  const PAGE_SIZE = 12
+
+  const { data: servicesData, loading: servicesLoading } = useApi<{ data: Service[]; meta: { total: number; totalPages: number } }>(
+    () => getServices({ page, limit: PAGE_SIZE, agencyId: agency?.id }),
+    { immediate: !!agency, deps: [agency?.id, page] }
   )
 
-  const services: Service[] = (servicesData as any)?.data ?? []
+  const services: Service[] = servicesData?.data ?? []
+  const totalPages = servicesData?.meta?.totalPages ?? 1
+  const totalListings = servicesData?.meta?.total ?? services.length
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: 'services', label: `Services` },
+    { id: 'services', label: 'Listings' },
     { id: 'reviews', label: `Reviews (${agency?.totalReviews ?? 0})` },
     { id: 'about', label: 'About' },
   ]
@@ -151,13 +105,12 @@ export default function AgencyProfile() {
 
   if (error || !agency) {
     return (
-      <div className="min-h-screen pt-20 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-slate-500 mb-4">{error ?? 'Agency not found.'}</p>
-          <Link to="/agencies">
-            <button className="text-indigo-600 hover:underline font-medium text-sm">
-              Browse Agencies
-            </button>
+      <div className="min-h-screen bg-paper pt-28 flex items-center justify-center px-4">
+        <div className="text-center" role="alert">
+          <h1 className="font-display text-3xl font-extrabold text-teal-900 mb-2">Host not found</h1>
+          <p className="text-slate-700 mb-5">{error ?? 'This profile may have been removed.'}</p>
+          <Link to="/agencies" className="inline-flex items-center min-h-11 text-teal-800 font-bold underline underline-offset-4">
+            Browse hosts and agencies
           </Link>
         </div>
       </div>
@@ -165,237 +118,205 @@ export default function AgencyProfile() {
   }
 
   const location = [agency.city, agency.country].filter(Boolean).join(', ')
+  const initial = agency.name.charAt(0).toUpperCase()
+  const contactRow = 'flex items-center gap-3 text-sm text-slate-800 hover:text-teal-700 min-h-11'
+  const iconBox = 'w-9 h-9 rounded-lg bg-teal-50 flex items-center justify-center flex-shrink-0'
 
   return (
-    <div className="min-h-screen bg-slate-50 pt-16">
-      {/* Breadcrumb */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <nav className="flex items-center gap-1.5 text-sm text-slate-500">
-            <Link to="/" className="hover:text-indigo-600 transition-colors">Home</Link>
-            <ChevronRight className="w-4 h-4" />
-            <Link to="/agencies" className="hover:text-indigo-600 transition-colors">Agencies</Link>
-            <ChevronRight className="w-4 h-4" />
-            <span className="text-slate-800 font-medium truncate">{agency.name}</span>
+    <div className="bg-paper min-h-screen">
+      {/* Cover: clean photo or painted teal */}
+      <div className="relative bg-teal-900 pt-24 lg:pt-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-teal-100 pb-3">
+            <Link to="/" className="py-2 hover:text-marigold-300 hover:underline underline-offset-4">Home</Link>
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            <Link to="/agencies" className="py-2 hover:text-marigold-300 hover:underline underline-offset-4">Hosts and agencies</Link>
           </nav>
         </div>
+        <div className="h-44 md:h-60 overflow-hidden bg-teal-700">
+          {agency.coverImage && (
+            <img src={agency.coverImage} alt={`${agency.name} cover`} className="w-full h-full object-cover" />
+          )}
+        </div>
+        <div className="bunting" aria-hidden="true" />
       </div>
 
-      {/* Cover Image */}
-      <div className="relative h-52 md:h-64 overflow-hidden">
-        {agency.coverImage ? (
-          <img
-            src={agency.coverImage}
-            alt={`${agency.name} cover`}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full bg-teal-700" />
-        )}
-        {/* Overlay */}
-      </div>
-
-      {/* Profile Header */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4 -mt-14 pb-6">
-            {/* Logo overlapping cover */}
-            <div className="w-28 h-28 rounded-2xl border-4 border-white shadow-lg overflow-hidden flex items-center justify-center bg-indigo-600 flex-shrink-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <PaintedFrame paint="teal" className="-mt-12 relative" bodyClassName="p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 relative z-[1]">
+            <div className="w-24 h-24 rounded-2xl border-4 border-white ring-2 ring-teal-700 overflow-hidden flex items-center justify-center bg-marigold-400 flex-shrink-0 -mt-14 sm:mt-0 shadow-elevated">
               {agency.logo ? (
                 <img src={agency.logo} alt={agency.name} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-white text-4xl font-bold select-none">
-                  {agency.name.charAt(0).toUpperCase()}
-                </span>
+                <span className="font-display text-teal-950 text-4xl font-extrabold select-none" aria-hidden="true">{initial}</span>
               )}
             </div>
-
-            <div className="flex-1 min-w-0 sm:pb-2">
+            <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 truncate">{agency.name}</h1>
+                <h1 className="font-display text-2xl md:text-3xl font-extrabold text-teal-900">{agency.name}</h1>
                 {agency.isVerified && (
-                  <div className="flex items-center gap-1 bg-indigo-50 text-indigo-700 rounded-full px-2.5 py-0.5 text-xs font-semibold">
-                    <BadgeCheck className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1 bg-teal-100 text-teal-900 rounded-full px-2.5 py-0.5 text-xs font-bold">
+                    <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                     Verified
-                  </div>
+                  </span>
                 )}
-                {!agency.isActive && (
-                  <Badge variant="danger">Inactive</Badge>
-                )}
+                {!agency.isActive && <Badge variant="danger">Inactive</Badge>}
               </div>
               {location && (
-                <div className="flex items-center gap-1 text-sm text-slate-500">
-                  <MapPin className="w-4 h-4 flex-shrink-0" />
+                <div className="flex items-center gap-1 text-sm text-slate-700">
+                  <MapPin className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   <span>{location}</span>
                 </div>
               )}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Stats Row */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center sm:justify-start divide-x divide-slate-100">
-            <StatItem label="Total Bookings" value={agency.totalBookings} icon={Briefcase} />
-            <StatItem label="Avg. Rating" value={agency.rating.toFixed(1)} icon={Star} />
+          <div className="flex flex-wrap divide-x divide-slate-200 border-t border-slate-200 mt-5 -mx-2 relative z-[1]">
+            <StatItem label="Bookings" value={agency.totalBookings} icon={Briefcase} />
+            <StatItem label="Average rating" value={agency.rating.toFixed(1)} icon={Star} />
             <StatItem label="Reviews" value={agency.totalReviews} icon={MessageSquare} />
-            <StatItem label="Services" value={services.length} icon={Building2} />
+            <StatItem label="Listings" value={servicesLoading ? '...' : services.length} icon={Building2} />
           </div>
-        </div>
+        </PaintedFrame>
       </div>
 
-      {/* Tab Navigation + Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Tabs */}
-        <div className="flex border-b border-slate-200 mb-8 overflow-x-auto">
+        <div role="tablist" aria-label="Profile sections" className="flex border-b border-teal-900/20 mb-8 overflow-x-auto">
           {TABS.map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              id={`atab-${tab.id}`}
+              aria-selected={activeTab === tab.id}
+              aria-controls="apanel"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'py-3.5 px-6 text-sm font-medium whitespace-nowrap transition-colors relative flex-shrink-0',
-                activeTab === tab.id
-                  ? 'text-indigo-600'
-                  : 'text-slate-500 hover:text-slate-800'
+                'px-6 min-h-12 text-sm font-bold whitespace-nowrap relative flex-shrink-0',
+                activeTab === tab.id ? 'text-teal-900 bg-marigold-100' : 'text-slate-700 hover:bg-teal-50'
               )}
             >
               {tab.label}
-              {activeTab === tab.id && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full" />
-              )}
+              {activeTab === tab.id && <span className="absolute bottom-0 left-0 right-0 h-1 bg-marigold-500" aria-hidden="true" />}
             </button>
           ))}
         </div>
 
-        {/* Services Tab */}
-        {activeTab === 'services' && (
-          <div>
-            {servicesLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="bg-white rounded-xl border border-slate-200 overflow-hidden animate-pulse">
-                    <div className="aspect-video bg-slate-200" />
-                    <div className="p-4 space-y-3">
-                      <div className="h-4 bg-slate-200 rounded w-3/4" />
-                      <div className="h-3 bg-slate-200 rounded w-1/2" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : services.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {services.map((s) => (
-                  <ServiceCard key={s.id} service={s} />
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <Building2 className="w-12 h-12 text-slate-200 mb-4" />
-                <p className="text-slate-400 text-sm">No services listed yet.</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Reviews Tab */}
-        {activeTab === 'reviews' && (
-          <div className="bg-white rounded-2xl border border-slate-200">
-            {agency.totalReviews === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <Star className="w-12 h-12 text-slate-200 mb-4" />
-                <p className="text-slate-400 text-sm">No reviews yet.</p>
-              </div>
-            ) : (
-              <div className="p-6">
-                <div className="flex items-center gap-4 mb-6 p-4 bg-slate-50 rounded-xl">
-                  <div className="text-center">
-                    <div className="text-4xl font-bold text-slate-900">{agency.rating.toFixed(1)}</div>
-                    <StarRating rating={agency.rating} size="md" />
-                    <div className="text-xs text-slate-500 mt-1">
-                      {agency.totalReviews} {agency.totalReviews === 1 ? 'review' : 'reviews'}
-                    </div>
-                  </div>
+        <div id="apanel" role="tabpanel" aria-labelledby={`atab-${activeTab}`}>
+          {activeTab === 'services' && (
+            <div>
+              {servicesLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="h-80 rounded-2xl bg-teal-100/70 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+                  ))}
                 </div>
-                <p className="text-sm text-slate-400 text-center py-4">
-                  Reviews will appear here once fetched from the API.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* About Tab */}
-        {activeTab === 'about' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Description */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-base font-semibold text-slate-900">About {agency.name}</h3>
-              {agency.description ? (
-                <p className="text-slate-600 leading-relaxed whitespace-pre-line text-sm">
-                  {agency.description}
-                </p>
-              ) : (
-                <p className="text-slate-400 text-sm">No description provided.</p>
-              )}
-              {agency.address && (
-                <div className="flex items-start gap-2.5 pt-2 border-t border-slate-100">
-                  <MapPin className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
-                  <span className="text-sm text-slate-600">{agency.address}</span>
+              ) : services.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {services.map((s, i) => (
+                    <ServiceCard key={s.id} service={s} paint={(['marigold', 'magenta', 'parrot', 'teal'] as const)[i % 4]} />
+                  ))}
                 </div>
-              )}
-              <div className="text-xs text-slate-400 pt-2 border-t border-slate-100">
-                Member since {formatDate(agency.createdAt)}
-              </div>
-            </div>
-
-            {/* Contact Info */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-              <h3 className="text-base font-semibold text-slate-900">Contact Information</h3>
-              <div className="space-y-3">
-                {agency.email && (
-                  <a
-                    href={`mailto:${agency.email}`}
-                    className="flex items-center gap-2.5 text-sm text-slate-600 hover:text-indigo-600 transition-colors group"
+              ) : null}
+              {!servicesLoading && totalPages > 1 && (
+                <nav aria-label="Listings pages" className="flex items-center justify-center gap-3 mt-8">
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                    className="min-h-11 px-5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-teal-800 hover:bg-teal-50 disabled:opacity-40 disabled:pointer-events-none"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-indigo-50 flex items-center justify-center flex-shrink-0 transition-colors">
-                      <Mail className="w-4 h-4 text-slate-500 group-hover:text-indigo-600" />
+                    Previous
+                  </button>
+                  <span className="text-sm text-slate-700" aria-live="polite">Page {page} of {totalPages} ({totalListings} listings)</span>
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={page === totalPages}
+                    className="min-h-11 px-5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-teal-800 hover:bg-teal-50 disabled:opacity-40 disabled:pointer-events-none"
+                  >
+                    Next
+                  </button>
+                </nav>
+              )}
+              {!servicesLoading && services.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <Building2 className="w-10 h-10 text-teal-700 mb-3" aria-hidden="true" />
+                  <p className="text-slate-700">No listings from this host yet.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'reviews' && (
+            <div className="bg-white rounded-2xl border border-teal-900/15">
+              {agency.totalReviews === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <Star className="w-10 h-10 text-marigold-500 mb-3" aria-hidden="true" />
+                  <p className="text-slate-700">No reviews yet.</p>
+                </div>
+              ) : (
+                <div className="p-6">
+                  <div className="flex items-center gap-4 p-4 bg-teal-50 rounded-xl w-fit">
+                    <div className="text-center">
+                      <div className="font-display text-4xl font-extrabold text-teal-900">{agency.rating.toFixed(1)}</div>
+                      <StarRating rating={agency.rating} size="md" />
+                      <div className="text-xs text-slate-700 mt-1">
+                        {agency.totalReviews} {agency.totalReviews === 1 ? 'review' : 'reviews'}
+                      </div>
                     </div>
+                  </div>
+                  <p className="text-sm text-slate-700 mt-4">
+                    Written reviews are shown on each listing page.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'about' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 bg-white rounded-2xl border border-teal-900/15 p-6 space-y-4">
+                <h2 className="font-display text-xl font-bold text-teal-900">About {agency.name}</h2>
+                {agency.description ? (
+                  <p className="text-slate-800 leading-relaxed whitespace-pre-line max-w-[70ch]">{agency.description}</p>
+                ) : (
+                  <p className="text-slate-700 text-sm">No description provided.</p>
+                )}
+                {agency.address && (
+                  <div className="flex items-start gap-2.5 pt-3 border-t border-slate-200">
+                    <MapPin className="w-4 h-4 text-slate-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <span className="text-sm text-slate-800">{agency.address}</span>
+                  </div>
+                )}
+                <div className="text-xs text-slate-700 pt-3 border-t border-slate-200">
+                  Member since {formatDate(agency.createdAt)}
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-teal-900/15 p-6 space-y-3">
+                <h2 className="font-display text-xl font-bold text-teal-900">Contact</h2>
+                {agency.email && (
+                  <a href={`mailto:${agency.email}`} className={contactRow}>
+                    <span className={iconBox}><Mail className="w-4 h-4 text-teal-700" aria-hidden="true" /></span>
                     <span className="truncate">{agency.email}</span>
                   </a>
                 )}
                 {agency.phone && (
-                  <a
-                    href={`tel:${agency.phone}`}
-                    className="flex items-center gap-2.5 text-sm text-slate-600 hover:text-indigo-600 transition-colors group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-indigo-50 flex items-center justify-center flex-shrink-0 transition-colors">
-                      <Phone className="w-4 h-4 text-slate-500 group-hover:text-indigo-600" />
-                    </div>
+                  <a href={`tel:${agency.phone}`} className={contactRow}>
+                    <span className={iconBox}><Phone className="w-4 h-4 text-teal-700" aria-hidden="true" /></span>
                     <span>{agency.phone}</span>
                   </a>
                 )}
                 {agency.website && (
-                  <a
-                    href={agency.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 text-sm text-slate-600 hover:text-indigo-600 transition-colors group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-indigo-50 flex items-center justify-center flex-shrink-0 transition-colors">
-                      <Globe className="w-4 h-4 text-slate-500 group-hover:text-indigo-600" />
-                    </div>
+                  <a href={agency.website} target="_blank" rel="noopener noreferrer" className={contactRow}>
+                    <span className={iconBox}><Globe className="w-4 h-4 text-teal-700" aria-hidden="true" /></span>
                     <span className="truncate">{agency.website.replace(/^https?:\/\//, '')}</span>
                   </a>
                 )}
                 {!agency.email && !agency.phone && !agency.website && (
-                  <p className="text-slate-400 text-sm">No contact information provided.</p>
+                  <p className="text-slate-700 text-sm">No contact information provided.</p>
                 )}
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   )

@@ -10,6 +10,7 @@ import { CategoryCard, motifFor } from '@/components/service/CategoryCard'
 import { ServiceCard } from '@/components/service/ServiceCard'
 import { AgencyCard } from '@/components/agency/AgencyCard'
 import { PaintedFrame } from '@/components/frame/PaintedFrame'
+import { DateRangePicker } from '@/components/calendar/DateRangePicker'
 import type { ServiceCategory, Service, Agency } from '@/types'
 
 const STREET_KEYS = ['apartment', 'house', 'hotel', 'travel'] as const
@@ -24,6 +25,14 @@ const STEPS = [
   { title: 'Review', text: 'Tell other guests how it went.', Icon: Star },
 ]
 
+/** Plate width by how many plates the API returned, so 1 to 4 plates always fill the street. */
+function plateBasis(n: number) {
+  if (n <= 1) return 'basis-full max-w-xs sm:max-w-sm'
+  if (n === 2) return 'basis-[calc(50%-0.5rem)] lg:basis-[calc(36%-1rem)] lg:max-w-md'
+  if (n === 3) return 'basis-[calc(50%-0.5rem)] lg:basis-[calc(31%-1rem)]'
+  return 'basis-[calc(50%-0.5rem)] lg:basis-[calc(25%-1.3rem)]'
+}
+
 function PlateSkeleton() {
   return <div className="rounded-2xl bg-teal-800 h-64 animate-pulse" />
 }
@@ -36,6 +45,9 @@ export default function Home() {
   const navigate = useNavigate()
   const [searchCategory, setSearchCategory] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const [checkIn, setCheckIn] = useState<string | null>(null)
+  const [checkOut, setCheckOut] = useState<string | null>(null)
+  const [guests, setGuests] = useState('')
 
   const { data: categoriesData, loading: categoriesLoading } = useApi<ServiceCategory[]>(getCategories, { immediate: true })
   const { data: featuredData, loading: featuredLoading } = useApi<Service[]>(getFeaturedServices, { immediate: true })
@@ -57,6 +69,11 @@ export default function Home() {
     const params = new URLSearchParams()
     if (searchCategory) params.set('categoryId', searchCategory)
     if (searchQuery) params.set('search', searchQuery)
+    if (checkIn && checkOut) {
+      params.set('checkIn', checkIn)
+      params.set('checkOut', checkOut)
+    }
+    if (guests) params.set('minGuests', guests)
     navigate(`/services?${params.toString()}`)
   }
 
@@ -65,7 +82,7 @@ export default function Home() {
       {/* Hero: full-bleed teal field */}
       <section className="bg-teal-900 text-white pt-28 pb-14 lg:pt-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="font-display font-extrabold text-5xl sm:text-6xl lg:text-[5.5rem] leading-[0.98] tracking-tight max-w-4xl">
+          <h1 className="font-display font-extrabold text-5xl sm:text-6xl lg:text-[5.5rem] leading-[0.98] tracking-tight max-w-6xl">
             Find your next <span className="text-marigold-400">stay</span> or{' '}
             <span className="text-marigold-400">trip</span>
           </h1>
@@ -78,68 +95,94 @@ export default function Home() {
             paint="marigold"
             tilt={-0.4}
             swing
-            className="mt-8 max-w-3xl"
+            className="mt-8 max-w-5xl"
             bodyClassName="p-4 sm:p-5"
             onSubmit={handleSearch}
             role="search"
             aria-label="Search stays"
           >
-            <div className="flex flex-col sm:flex-row gap-3 relative z-[1]">
-              <label className="flex-1 min-w-0 flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-xl px-3 focus-within:ring-2 focus-within:ring-teal-600">
-                <Search className="w-4 h-4 text-teal-700 flex-shrink-0" />
-                <span className="sr-only">Keyword</span>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search apartment, house, hotel..."
-                  className="flex-1 min-w-0 py-3 text-sm text-slate-900 placeholder:text-slate-500 bg-transparent outline-none"
+            <div className="flex flex-col gap-3 relative z-[1]">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <label className="flex-1 min-w-0 flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-xl px-3 focus-within:ring-2 focus-within:ring-teal-600">
+                  <Search className="w-4 h-4 text-teal-700 flex-shrink-0" aria-hidden="true" />
+                  <span className="sr-only">Keyword</span>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search a city, area or place name"
+                    className="flex-1 min-w-0 py-3 text-sm text-slate-900 placeholder:text-slate-600 bg-transparent outline-none"
+                  />
+                </label>
+                <label className="sm:w-56">
+                  <span className="sr-only">Category</span>
+                  <select
+                    value={searchCategory}
+                    onChange={(e) => setSearchCategory(e.target.value)}
+                    className="w-full h-full min-h-12 bg-teal-50 border border-teal-200 rounded-xl px-3 py-3 text-sm text-slate-900 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  >
+                    <option value="">All categories</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 sm:items-stretch">
+                <DateRangePicker
+                  checkIn={checkIn}
+                  checkOut={checkOut}
+                  onChange={(ci, co) => { setCheckIn(ci); setCheckOut(co) }}
+                  className="sm:w-80"
+                  compact
                 />
-              </label>
-              <label className="sm:w-48">
-                <span className="sr-only">Category</span>
-                <select
-                  value={searchCategory}
-                  onChange={(e) => setSearchCategory(e.target.value)}
-                  className="w-full h-full bg-teal-50 border border-teal-200 rounded-xl px-3 py-3 text-sm text-slate-900 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600"
+                <label className="sm:w-40">
+                  <span className="sr-only">Guests</span>
+                  <select
+                    value={guests}
+                    onChange={(e) => setGuests(e.target.value)}
+                    className="w-full h-full min-h-12 bg-white border border-slate-300 rounded-xl px-3 py-3 text-sm text-slate-900 font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600"
+                  >
+                    <option value="">Any guests</option>
+                    {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                      <option key={n} value={n}>{n} {n === 1 ? 'guest' : 'guests'}</option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 min-h-12 bg-marigold-400 text-teal-950 font-bold px-6 py-3 rounded-xl border border-marigold-600/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.55)] hover:bg-marigold-300 active:scale-[0.97] transition-all sm:ml-auto"
                 >
-                  <option value="">All categories</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 bg-marigold-400 text-teal-950 font-bold px-6 py-3 rounded-xl border border-marigold-600/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.55)] hover:bg-marigold-300 active:scale-[0.97] transition-all flex-shrink-0"
-              >
-                Search stays
-              </button>
+                  Search stays
+                </button>
+              </div>
             </div>
           </PaintedFrame>
 
           {/* The street of category plates */}
           <div className="mt-12">
             <div className="h-1.5 rounded-full bg-teal-700" aria-hidden="true" />
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-7 -mt-0.5 px-1">
+            <ul className="flex flex-wrap justify-center gap-x-4 gap-y-8 sm:gap-x-7 -mt-0.5 px-1 list-none">
               {categoriesLoading
-                ? Array.from({ length: 4 }).map((_, i) => <PlateSkeleton key={i} />)
+                ? Array.from({ length: 4 }).map((_, i) => (
+                    <li key={i} className={`pt-5 ${plateBasis(4)}`}><PlateSkeleton /></li>
+                  ))
                 : street.length > 0
                   ? street.map((cat, i) => (
-                      <div key={cat.id} className={`pt-5 ${LIFTS[i % 4]}`}>
+                      <li key={cat.id} className={`pt-5 ${LIFTS[i % 4]} ${plateBasis(street.length)}`}>
                         <CategoryCard category={cat} tilt={TILTS[i % 4]} swing delay={i * 140} />
-                      </div>
+                      </li>
                     ))
                   : (
-                    <div className="col-span-full pt-6">
+                    <li className="w-full pt-6">
                       <Link to="/services" className="inline-flex items-center gap-2 bg-marigold-400 text-teal-950 font-bold px-6 py-3 rounded-xl">
                         Browse all listings <ArrowRight className="w-4 h-4" />
                       </Link>
-                    </div>
+                    </li>
                   )}
-            </div>
+            </ul>
           </div>
         </div>
       </section>

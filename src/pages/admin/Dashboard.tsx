@@ -60,43 +60,35 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Admin Dashboard"
-        description="Platform overview and key metrics"
+        title="Dashboard"
+        description="Platform overview"
       />
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
-          title="Total Users"
+          title="Users"
           value={loading ? '—' : (stats?.totalUsers ?? 0).toLocaleString()}
           icon={Users}
           colorScheme="indigo"
-          trend="up"
-          change={12}
         />
         <StatsCard
-          title="Total Agencies"
+          title="Hosts & agencies"
           value={loading ? '—' : (stats?.totalAgencies ?? 0).toLocaleString()}
           icon={Building2}
           colorScheme="cyan"
-          trend="up"
-          change={8}
         />
         <StatsCard
-          title="Total Bookings"
+          title="Bookings"
           value={loading ? '—' : (stats?.totalBookings ?? 0).toLocaleString()}
           icon={Calendar}
           colorScheme="amber"
-          trend="up"
-          change={5}
         />
         <StatsCard
-          title="Total Revenue"
-          value={loading ? '—' : formatCurrency(stats?.totalRevenue ?? 0)}
+          title="Booking value"
+          value={loading ? '—' : formatCurrency(stats?.totalRevenue ?? 0, recentBookings[0]?.currency)}
           icon={DollarSign}
           colorScheme="emerald"
-          trend="up"
-          change={18}
         />
       </div>
 
@@ -120,7 +112,7 @@ export default function AdminDashboard() {
         {/* Pending Verifications */}
         <Card>
           <CardHeader>
-            <h2 className="text-base font-semibold text-slate-900">Pending Verifications</h2>
+            <h2 className="text-base font-bold text-slate-900">Awaiting verification</h2>
             {pendingVerifications.length > 0 && (
               <Badge variant="warning">{pendingVerifications.length}</Badge>
             )}
@@ -141,23 +133,23 @@ export default function AdminDashboard() {
               </div>
             ) : pendingVerifications.length === 0 ? (
               <div className="py-12 text-center">
-                <CheckCircle2 className="w-10 h-10 text-emerald-300 mx-auto mb-2" />
-                <p className="text-sm text-slate-500">All agencies are verified.</p>
+                <CheckCircle2 className="w-10 h-10 text-parrot-600 mx-auto mb-2" />
+                <p className="text-sm text-slate-700">Every host and agency is verified.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[640px]">
                   <thead>
                     <tr className="border-b border-slate-100 text-left">
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Agency</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Owner</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Joined</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Action</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Host / agency</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Owner</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Joined</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">
                     {pendingVerifications.map((agency) => (
-                      <tr key={agency.id} className="hover:bg-amber-50/50 transition-colors">
+                      <tr key={agency.id} className="hover:bg-marigold-50 transition-colors">
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2.5">
                             {agency.logo ? (
@@ -167,8 +159,8 @@ export default function AdminDashboard() {
                                 className="w-8 h-8 rounded-lg object-cover border border-slate-200 flex-shrink-0"
                               />
                             ) : (
-                              <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
-                                <Building2 className="w-4 h-4 text-amber-600" />
+                              <div className="w-8 h-8 rounded-lg bg-marigold-100 flex items-center justify-center flex-shrink-0">
+                                <Building2 className="w-4 h-4 text-marigold-600" />
                               </div>
                             )}
                             <span className="font-medium text-slate-800 truncate max-w-[120px]">
@@ -179,7 +171,7 @@ export default function AdminDashboard() {
                         <td className="px-5 py-3 text-slate-600 text-xs">
                           {agency.email ?? '—'}
                         </td>
-                        <td className="px-5 py-3 text-slate-500 whitespace-nowrap text-xs">
+                        <td className="px-5 py-3 text-slate-600 whitespace-nowrap text-xs">
                           {formatDate(agency.createdAt)}
                         </td>
                         <td className="px-5 py-3">
@@ -187,7 +179,8 @@ export default function AdminDashboard() {
                             size="sm"
                             variant="success"
                             onClick={() => handleVerify(agency.id)}
-                            leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                            aria-label={`Verify ${agency.name}`}
+                            leftIcon={<CheckCircle2 className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Verify
                           </Button>
@@ -204,8 +197,8 @@ export default function AdminDashboard() {
         {/* Recent Bookings */}
         <Card>
           <CardHeader>
-            <h2 className="text-base font-semibold text-slate-900">Recent Bookings</h2>
-            <Badge variant="indigo">{recentBookings.length}</Badge>
+            <h2 className="text-base font-bold text-slate-900">Recent bookings</h2>
+            <Badge variant="info">{recentBookings.length}</Badge>
           </CardHeader>
           <CardBody className="p-0">
             {loading ? (
@@ -223,18 +216,18 @@ export default function AdminDashboard() {
             ) : recentBookings.length === 0 ? (
               <div className="py-12 text-center">
                 <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <p className="text-sm text-slate-500">No bookings yet.</p>
+                <p className="text-sm text-slate-700">No bookings yet.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm min-w-[640px]">
                   <thead>
                     <tr className="border-b border-slate-100 text-left">
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">#</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Service</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Client</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                      <th className="px-5 py-2.5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">#</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Listing</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Client</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Status</th>
+                      <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Amount</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-50">

@@ -10,6 +10,7 @@ import { useApi } from '@/hooks/useApi'
 import { useDebounce } from '@/hooks/useDebounce'
 import { usePagination } from '@/hooks/usePagination'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { PaginationBar } from '@/components/admin/controls'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -71,13 +72,14 @@ export default function AdminAgencies() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Agencies" description="Manage and verify all registered agencies" />
+      <PageHeader title="Hosts & agencies" description="Review and verify the hosts and agencies listing on Dayfuna" />
 
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 min-w-0">
           <Input
-            placeholder="Search agencies…"
+            aria-label="Search hosts and agencies"
+            placeholder="Search hosts and agencies…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leftIcon={<Search className="w-4 h-4" />}
@@ -85,13 +87,14 @@ export default function AdminAgencies() {
         </div>
 
         <select
+          aria-label="Filter by verification"
           value={verifiedFilter}
           onChange={(e) => setVerifiedFilter(e.target.value)}
-          className="h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent min-w-[160px]"
+          className="h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 min-w-[160px]"
         >
-          <option value="ALL">All Agencies</option>
+          <option value="ALL">All hosts &amp; agencies</option>
           <option value="Verified">Verified</option>
-          <option value="Pending">Pending Verification</option>
+          <option value="Pending">Awaiting verification</option>
         </select>
       </div>
 
@@ -114,21 +117,20 @@ export default function AdminAgencies() {
           ) : agencies.length === 0 ? (
             <div className="py-16 text-center">
               <Building2 className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No agencies found.</p>
+              <p className="text-slate-700 text-sm">No hosts or agencies found.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Agency</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Owner Email</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Services</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Bookings</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Rating</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Verified</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Joined</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-teal-900/15 text-left bg-teal-50">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Host / agency</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Owner email</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Bookings</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Rating</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Verified</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Joined</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -137,7 +139,7 @@ export default function AdminAgencies() {
                       key={agency.id}
                       className={
                         !agency.isVerified
-                          ? 'bg-amber-50 hover:bg-amber-100/60 transition-colors'
+                          ? 'bg-marigold-50 hover:bg-marigold-100 transition-colors'
                           : 'hover:bg-slate-50 transition-colors'
                       }
                     >
@@ -150,8 +152,8 @@ export default function AdminAgencies() {
                               className="w-10 h-10 rounded-lg object-cover border border-slate-200 flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                              <Building2 className="w-5 h-5 text-indigo-600" />
+                            <div className="w-10 h-10 rounded-lg bg-teal-100 flex items-center justify-center flex-shrink-0">
+                              <Building2 className="w-5 h-5 text-teal-600" />
                             </div>
                           )}
                           <div>
@@ -159,18 +161,17 @@ export default function AdminAgencies() {
                               {agency.name}
                             </span>
                             {agency.city && (
-                              <span className="text-xs text-slate-400">{agency.city}</span>
+                              <span className="text-xs text-slate-600">{agency.city}</span>
                             )}
                           </div>
                         </div>
                       </td>
                       <td className="px-5 py-3.5 text-slate-600 text-xs">{agency.email ?? '—'}</td>
-                      <td className="px-5 py-3.5 text-slate-700 text-center font-medium">—</td>
                       <td className="px-5 py-3.5 text-slate-700 text-center font-medium">
                         {agency.totalBookings}
                       </td>
                       <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-1 text-amber-500">
+                        <div className="flex items-center gap-1 text-marigold-700">
                           <Star className="w-3.5 h-3.5 fill-current" />
                           <span className="text-sm font-medium text-slate-700">
                             {agency.rating.toFixed(1)}
@@ -179,12 +180,14 @@ export default function AdminAgencies() {
                       </td>
                       <td className="px-5 py-3.5">
                         {agency.isVerified ? (
-                          <BadgeCheck className="w-5 h-5 text-emerald-500" />
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-parrot-800">
+                            <BadgeCheck className="w-4 h-4" aria-hidden="true" /> Verified
+                          </span>
                         ) : (
-                          <XIcon className="w-5 h-5 text-slate-300" />
+                          <Badge variant="warning">Awaiting</Badge>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">
+                      <td className="px-5 py-3.5 text-slate-600 whitespace-nowrap text-xs">
                         {formatDate(agency.createdAt)}
                       </td>
                       <td className="px-5 py-3.5">
@@ -193,8 +196,9 @@ export default function AdminAgencies() {
                             size="sm"
                             variant="success"
                             onClick={() => handleToggleVerify(agency)}
+                            aria-label={`Verify ${agency.name}`}
                             isLoading={actionLoading === agency.id}
-                            leftIcon={<BadgeCheck className="w-3.5 h-3.5" />}
+                            leftIcon={<BadgeCheck className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Verify
                           </Button>
@@ -203,8 +207,9 @@ export default function AdminAgencies() {
                             size="sm"
                             variant="outline"
                             onClick={() => handleToggleVerify(agency)}
+                            aria-label={`Remove verification from ${agency.name}`}
                             isLoading={actionLoading === agency.id}
-                            leftIcon={<XIcon className="w-3.5 h-3.5" />}
+                            leftIcon={<XIcon className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Unverify
                           </Button>
@@ -219,32 +224,7 @@ export default function AdminAgencies() {
         </CardBody>
       </Card>
 
-      {/* Pagination */}
-      {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
-            Page {pagination.page} of {pagination.totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.prevPage}
-              disabled={!pagination.hasPrev}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={pagination.nextPage}
-              disabled={!pagination.hasNext}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      )}
+      <PaginationBar pagination={pagination} />
     </div>
   )
 }

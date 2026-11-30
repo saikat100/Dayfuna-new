@@ -16,8 +16,8 @@ import logo from '@/assets/logo.png'
 
 const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Services', href: '/services' },
-  { label: 'Agencies', href: '/agencies' },
+  { label: 'Listings', href: '/services' },
+  { label: 'Hosts', href: '/agencies' },
   { label: 'Blog', href: '/blog' },
 ]
 
@@ -77,7 +77,7 @@ export default function Navbar() {
                 end={link.href === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150',
+                    'inline-flex items-center min-h-11 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-150',
                     isActive
                       ? 'text-teal-950 bg-marigold-400'
                       : 'text-teal-50 hover:text-white hover:bg-teal-700'
@@ -95,7 +95,7 @@ export default function Navbar() {
               <>
                 {/* Notification bell */}
                 <button
-                  className="relative p-2.5 rounded-xl text-teal-100 hover:text-white hover:bg-teal-700 transition-colors"
+                  className="relative p-3 rounded-xl text-teal-100 hover:text-white hover:bg-teal-700 transition-colors"
                   aria-label="Notifications"
                 >
                   <Bell className="w-5 h-5" />
@@ -110,6 +110,9 @@ export default function Navbar() {
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={() => setDropdownOpen((v) => !v)}
+                    aria-haspopup="menu"
+                    aria-expanded={dropdownOpen}
+                    aria-label="Account menu"
                     className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-teal-700 transition-colors border border-transparent"
                   >
                     <div className="w-8 h-8 rounded-full bg-marigold-400 flex items-center justify-center text-teal-950 text-xs font-bold ring-2 ring-white">
@@ -138,13 +141,13 @@ export default function Navbar() {
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-modal border-2 border-marigold-400 py-1.5 z-50 animate-scale-in">
                       <div className="px-4 py-3 border-b border-slate-100">
                         <p className="text-sm font-bold text-slate-800 truncate">{user.name}</p>
-                        <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+                        <p className="text-xs text-slate-600 truncate mt-0.5">{user.email}</p>
                       </div>
                       <div className="py-1">
                         <Link
                           to={getDashboardPath(user.role)}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-800 hover:bg-teal-50 hover:text-teal-800 transition-colors rounded-lg mx-1"
+                          className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-slate-800 hover:bg-teal-50 hover:text-teal-800 transition-colors rounded-lg mx-1"
                         >
                           <LayoutDashboard className="w-4 h-4" />
                           Dashboard
@@ -152,7 +155,7 @@ export default function Navbar() {
                         <Link
                           to={`${getDashboardPath(user.role)}/profile`}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-800 hover:bg-teal-50 hover:text-teal-800 transition-colors rounded-lg mx-1"
+                          className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-slate-800 hover:bg-teal-50 hover:text-teal-800 transition-colors rounded-lg mx-1"
                         >
                           <User className="w-4 h-4" />
                           Profile
@@ -161,7 +164,7 @@ export default function Navbar() {
                       <div className="border-t border-slate-100 pt-1">
                         <button
                           onClick={handleLogout}
-                          className="flex items-center gap-2.5 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-lg mx-1 font-medium"
+                          className="flex items-center gap-2.5 w-full min-h-11 px-4 py-2.5 text-sm text-red-700 hover:bg-red-50 transition-colors rounded-lg mx-1 font-medium"
                           style={{ width: 'calc(100% - 8px)' }}
                         >
                           <LogOut className="w-4 h-4" />
@@ -176,13 +179,13 @@ export default function Navbar() {
               <div className="hidden md:flex items-center gap-2.5">
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 rounded-xl transition-all"
+                  className="inline-flex items-center min-h-11 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 rounded-xl transition-all"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center gap-1.5 px-5 py-2 text-sm font-bold text-teal-950 bg-marigold-400 rounded-xl border border-marigold-600/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.55)] hover:bg-marigold-300 active:scale-[0.97] transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-11 px-5 py-2 text-sm font-bold text-teal-950 bg-marigold-400 rounded-xl border border-marigold-600/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.55)] hover:bg-marigold-300 active:scale-[0.97] transition-all duration-200"
                 >
                   <Zap className="w-3.5 h-3.5" />
                   Get Started
@@ -192,9 +195,10 @@ export default function Navbar() {
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden p-2.5 rounded-xl text-white hover:bg-teal-700 transition-colors"
+              className="md:hidden p-3 rounded-xl text-white hover:bg-teal-700 transition-colors"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -214,7 +218,7 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'block px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                    'flex items-center min-h-11 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                     isActive
                       ? 'text-teal-950 bg-marigold-400'
                       : 'text-teal-50 hover:text-white hover:bg-teal-700'
@@ -230,14 +234,14 @@ export default function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-4 py-3 text-sm font-semibold text-white border border-teal-500 rounded-xl hover:bg-teal-700 transition-colors"
+                className="flex items-center justify-center min-h-11 w-full text-center px-4 py-3 text-sm font-semibold text-white border border-teal-500 rounded-xl hover:bg-teal-700 transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-4 py-3 text-sm font-bold text-teal-950 bg-marigold-400 rounded-xl border border-marigold-600/60 hover:bg-marigold-300 active:scale-[0.97] transition-all"
+                className="flex items-center justify-center min-h-11 w-full text-center px-4 py-3 text-sm font-bold text-teal-950 bg-marigold-400 rounded-xl border border-marigold-600/60 hover:bg-marigold-300 active:scale-[0.97] transition-all"
               >
                 Get Started
               </Link>

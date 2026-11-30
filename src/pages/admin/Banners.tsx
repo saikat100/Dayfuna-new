@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { Plus, Image as ImageIcon, Edit2, Trash2 } from 'lucide-react'
 import { useApi } from '@/hooks/useApi'
 import { PageHeader } from '@/components/admin/PageHeader'
+import { ToggleSwitch } from '@/components/admin/controls'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -23,9 +24,9 @@ import type { Banner } from '@/types'
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const POSITION_OPTIONS = [
-  { value: 'HOME_HERO', label: 'Home Hero' },
-  { value: 'HOME_MID', label: 'Home Mid' },
-  { value: 'SERVICES_TOP', label: 'Services Top' },
+  { value: 'HOME_HERO', label: 'Home hero' },
+  { value: 'HOME_MID', label: 'Home middle' },
+  { value: 'SERVICES_TOP', label: 'Listings top' },
 ]
 
 // ─── Zod Schema ────────────────────────────────────────────────────────────────
@@ -55,37 +56,6 @@ function PositionBadge({ position }: { position: string }) {
   const label =
     POSITION_OPTIONS.find((p) => p.value === position)?.label ?? position
   return <Badge variant={cfg.variant}>{label}</Badge>
-}
-
-// ─── Toggle Switch ─────────────────────────────────────────────────────────────
-
-function ToggleSwitch({
-  checked,
-  onChange,
-  disabled,
-}: {
-  checked: boolean
-  onChange: (v: boolean) => void
-  disabled?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed ${
-        checked ? 'bg-indigo-600' : 'bg-slate-200'
-      }`}
-    >
-      <span
-        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-          checked ? 'translate-x-4' : 'translate-x-0'
-        }`}
-      />
-    </button>
-  )
 }
 
 // ─── Banner Form Modal ─────────────────────────────────────────────────────────
@@ -171,14 +141,14 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           label="Title"
-          placeholder="Banner title…"
+          placeholder="e.g. Weekend stays in Cox's Bazar"
           error={errors.title?.message}
           {...register('title')}
         />
 
         <Input
           label="Subtitle"
-          placeholder="Optional subtitle…"
+          placeholder="One short line about the offer"
           error={errors.subtitle?.message}
           {...register('subtitle')}
         />
@@ -199,10 +169,11 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
 
         <div className="grid grid-cols-2 gap-4">
           <div className="w-full">
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Position</label>
+            <label htmlFor="banner-position" className="block text-sm font-medium text-slate-800 mb-1.5">Position</label>
             <select
+              id="banner-position"
               {...register('position')}
-              className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              className="w-full h-11 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
             >
               {POSITION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -211,12 +182,12 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
               ))}
             </select>
             {errors.position && (
-              <p className="mt-1 text-xs text-red-500">{errors.position.message}</p>
+              <p role="alert" className="mt-1 text-xs text-red-700">{errors.position.message}</p>
             )}
           </div>
 
           <Input
-            label="Sort Order"
+            label="Sort order"
             type="number"
             min={0}
             placeholder="0"
@@ -229,8 +200,10 @@ function BannerFormModal({ open, onClose, onSaved, editBanner }: BannerFormModal
           <ToggleSwitch
             checked={isActive}
             onChange={(v) => setValue('isActive', v)}
+            label="Banner active"
+            onText="Active"
+            offText="Off"
           />
-          <label className="text-sm font-medium text-slate-700">Active</label>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
@@ -297,7 +270,7 @@ export default function AdminBanners() {
     <div className="space-y-6">
       <PageHeader
         title="Banners"
-        description="Manage promotional banners across the platform"
+        description="Promotional banners shown on the home and listings pages"
         action={{ label: 'New Banner', onClick: openCreate, icon: Plus }}
       />
 
@@ -321,22 +294,22 @@ export default function AdminBanners() {
           ) : banners.length === 0 ? (
             <div className="py-16 text-center">
               <ImageIcon className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 text-sm">No banners created yet.</p>
+              <p className="text-slate-700 text-sm">No banners created yet.</p>
               <Button size="sm" className="mt-4" onClick={openCreate} leftIcon={<Plus className="w-4 h-4" />}>
                 Create first banner
               </Button>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left bg-slate-50">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Image</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Title</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Position</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Active</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Sort</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b border-teal-900/15 text-left bg-teal-50">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Image</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Title</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Position</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Active</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Sort</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-slate-700 whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -359,7 +332,7 @@ export default function AdminBanners() {
                         <div>
                           <span className="font-medium text-slate-800 block">{banner.title}</span>
                           {banner.subtitle && (
-                            <span className="text-xs text-slate-400 truncate max-w-[200px] block">
+                            <span className="text-xs text-slate-600 truncate max-w-[200px] block">
                               {banner.subtitle}
                             </span>
                           )}
@@ -371,6 +344,9 @@ export default function AdminBanners() {
                       <td className="px-5 py-3.5">
                         <ToggleSwitch
                           checked={banner.isActive}
+                          label={`Active: ${banner.title}`}
+                          onText="Active"
+                          offText="Off"
                           onChange={() => handleToggleActive(banner)}
                           disabled={actionLoading === banner.id}
                         />
@@ -384,7 +360,8 @@ export default function AdminBanners() {
                             size="sm"
                             variant="ghost"
                             onClick={() => openEdit(banner)}
-                            leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                            aria-label={`Edit ${banner.title}`}
+                            leftIcon={<Edit2 className="min-h-[44px] w-3.5 h-3.5" />}
                           >
                             Edit
                           </Button>
@@ -392,8 +369,9 @@ export default function AdminBanners() {
                             size="sm"
                             variant="ghost"
                             onClick={() => setDeleteTarget(banner)}
-                            leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-500" />}
-                            className="text-red-600 hover:bg-red-50"
+                            aria-label={`Delete ${banner.title}`}
+                            leftIcon={<Trash2 className="min-h-[44px] w-3.5 h-3.5 text-red-500" />}
+                            className="text-red-700 hover:bg-red-50"
                           >
                             Delete
                           </Button>

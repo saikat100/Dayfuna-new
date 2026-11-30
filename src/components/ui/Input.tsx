@@ -28,17 +28,19 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-600 pointer-events-none">
               {leftIcon}
             </span>
           )}
           <input
             ref={ref}
             id={inputId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-hint` : undefined}
             className={cn(
-              'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition-all duration-150',
+              'w-full min-h-11 rounded-lg border border-slate-400 px-3 py-2 text-sm outline-none transition-all duration-150',
               'focus:ring-2 focus:ring-teal-500 focus:border-teal-500',
-              'placeholder:text-slate-400 bg-white text-slate-900',
+              'placeholder:text-slate-500 bg-white text-slate-900',
               'disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50',
               leftIcon && 'pl-9',
               rightIcon && 'pr-9',
@@ -48,16 +50,16 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <span className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 pointer-events-none">
+            <span className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-600 pointer-events-none">
               {rightIcon}
             </span>
           )}
         </div>
         {error && (
-          <p className="mt-1 text-xs text-red-600">{error}</p>
+          <p id={`${inputId}-error`} role="alert" className="mt-1 text-xs font-medium text-red-700">{error}</p>
         )}
         {!error && helperText && (
-          <p className="mt-1 text-xs text-slate-500">{helperText}</p>
+          <p id={`${inputId}-hint`} className="mt-1 text-xs text-slate-600">{helperText}</p>
         )}
       </div>
     )

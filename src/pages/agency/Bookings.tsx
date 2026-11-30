@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/Input'
 import { getBookings, updateBookingStatus } from '@/api/booking.api'
 import type { Booking } from '@/types'
 import { BookingStatus } from '@/types'
+import { formatDay, formatDayShort, plural } from '@/lib/stay'
 import { formatDate, formatCurrency, cn } from '@/lib/utils'
 
 // ─── Tabs ──────────────────────────────────────────────────────────────────────
@@ -65,7 +66,7 @@ const CONFIRM_MESSAGES: Partial<Record<BookingStatus, { title: string; descripti
   },
   ['IN_PROGRESS']: {
     title: 'Start Booking',
-    description: 'Mark this booking as In Progress? This indicates work has begun.',
+    description: 'Mark this booking as In Progress? Use this when the stay or trip has started.',
   },
   ['COMPLETED']: {
     title: 'Complete Booking',
@@ -138,7 +139,7 @@ export default function AgencyBookings() {
     <div className="space-y-6">
       <PageHeader
         title="Bookings"
-        description="Manage client bookings for your services"
+        description="Confirm, start and complete bookings from your guests."
       />
 
       {/* Tabs */}
@@ -147,10 +148,11 @@ export default function AgencyBookings() {
           <button
             key={tab.value}
             onClick={() => setActiveTab(tab.value)}
+            aria-pressed={activeTab === tab.value}
             className={cn(
-              'px-4 py-2 text-sm font-medium rounded-t-md whitespace-nowrap transition-colors duration-150',
+              'px-4 min-h-[44px] text-sm font-semibold rounded-t-lg whitespace-nowrap transition-colors duration-150',
               activeTab === tab.value
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-teal-800 text-white'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             )}
           >
@@ -162,7 +164,8 @@ export default function AgencyBookings() {
       {/* Search */}
       <div className="max-w-sm">
         <Input
-          placeholder="Search by #, client, or service…"
+          aria-label="Search bookings"
+          placeholder="Search by number, guest or listing…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           leftIcon={<Search className="w-4 h-4" />}
@@ -188,7 +191,7 @@ export default function AgencyBookings() {
             <div className="py-16 text-center">
               <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
               <p className="text-slate-600 font-medium">No bookings found</p>
-              <p className="text-slate-400 text-sm mt-1">
+              <p className="text-slate-600 text-sm mt-1">
                 {debouncedSearch
                   ? 'Try a different search term.'
                   : activeTab
@@ -200,21 +203,21 @@ export default function AgencyBookings() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left">
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Booking #</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Client</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Service</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Status</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Amount</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Date</th>
-                    <th className="px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">Actions</th>
+                  <tr className="border-b-2 border-teal-900/15 bg-teal-50/60 text-left">
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Booking #</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Guest</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Listing</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Status</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Amount</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Stay or date</th>
+                    <th scope="col" className="px-5 py-3 text-xs font-bold text-teal-900 uppercase tracking-wide">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {filtered.map((booking) => {
                     const action = STATUS_ACTIONS[booking.status]
                     return (
-                      <tr key={booking.id} className="hover:bg-slate-50 transition-colors">
+                      <tr key={booking.id} className="hover:bg-teal-50/50 transition-colors">
                         <td className="px-5 py-3">
                           <span className="font-mono text-xs text-slate-600 tracking-wide">
                             {booking.bookingNumber}
@@ -229,8 +232,8 @@ export default function AgencyBookings() {
                                 className="w-7 h-7 rounded-full object-cover border border-slate-200 flex-shrink-0"
                               />
                             ) : (
-                              <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                                <span className="text-xs font-bold text-indigo-600">
+                              <div className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0">
+                                <span className="text-xs font-bold text-teal-700">
                                   {(booking.user?.name ?? 'U')[0].toUpperCase()}
                                 </span>
                               </div>
@@ -249,13 +252,20 @@ export default function AgencyBookings() {
                         <td className="px-5 py-3 font-semibold text-slate-900 whitespace-nowrap">
                           {formatCurrency(booking.totalAmount, booking.currency)}
                         </td>
-                        <td className="px-5 py-3 text-slate-500 whitespace-nowrap">
-                          {formatDate(booking.createdAt)}
+                        <td className="px-5 py-3 text-slate-600 whitespace-nowrap">
+                          {booking.checkIn && booking.checkOut ? (
+                            <span className="block">
+                              <span className="block font-semibold text-slate-900">{formatDayShort(booking.checkIn)} to {formatDay(booking.checkOut)}</span>
+                              <span className="block text-xs text-slate-700">{plural(booking.nights ?? 0, 'night')}{booking.guests ? `, ${plural(booking.guests, 'guest')}` : ''}</span>
+                            </span>
+                          ) : (
+                            formatDate(booking.createdAt)
+                          )}
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-1.5">
                             <Button
-                              size="sm"
+                              size="lg"
                               variant="ghost"
                               onClick={() => navigate(`/agency/bookings/${booking.id}`)}
                               leftIcon={<Eye className="w-3.5 h-3.5" />}
@@ -264,7 +274,7 @@ export default function AgencyBookings() {
                             </Button>
                             {action && (
                               <Button
-                                size="sm"
+                                size="lg"
                                 variant={action.variant}
                                 onClick={() => setActionTarget({ booking, action })}
                                 leftIcon={<action.icon className="w-3.5 h-3.5" />}
@@ -287,21 +297,21 @@ export default function AgencyBookings() {
       {/* Pagination */}
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between pt-2">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             Page {pagination.page} of {pagination.totalPages}
           </p>
           <div className="flex gap-2">
             <button
               onClick={pagination.prevPage}
               disabled={!pagination.hasPrev}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-4 min-h-[44px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
             <button
               onClick={pagination.nextPage}
               disabled={!pagination.hasNext}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-4 min-h-[44px] rounded-xl border border-slate-300 bg-white text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>

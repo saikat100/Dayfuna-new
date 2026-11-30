@@ -27,7 +27,16 @@ export const getBookingById = async (id: number): Promise<Booking> => {
   return res.data?.data
 }
 
-export const createBooking = async (data: { serviceId: number; notes?: string; scheduledDate?: string }): Promise<Booking> => {
+export interface CreateBookingInput {
+  serviceId: number
+  notes?: string
+  scheduledDate?: string
+  checkIn?: string
+  checkOut?: string
+  guests?: number
+}
+
+export const createBooking = async (data: CreateBookingInput): Promise<Booking> => {
   const res = await apiClient.post('/bookings', data)
   return res.data?.data
 }

@@ -58,10 +58,11 @@ export function AreaChart({
     <Card>
       {title && (
         <CardHeader>
-          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+          <h3 className="font-display text-lg font-bold text-teal-900">{title}</h3>
         </CardHeader>
       )}
       <CardBody>
+        <div role="img" aria-label={`${title ?? 'Chart'}: ${data.map((d) => `${d[xKey]} ${formatValue ? formatValue(d[dataKey]) : d[dataKey]}`).join(', ') || 'no data'}`}>
         <ResponsiveContainer width="100%" height={240}>
           <RechartsAreaChart data={data} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
             <defs>
@@ -97,6 +98,7 @@ export function AreaChart({
             />
           </RechartsAreaChart>
         </ResponsiveContainer>
+        </div>
       </CardBody>
     </Card>
   )
