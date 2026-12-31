@@ -25,6 +25,7 @@ const Contact = lazy(() => import('@/pages/info/Contact'))
 const FAQ = lazy(() => import('@/pages/info/FAQ'))
 const Privacy = lazy(() => import('@/pages/info/Privacy'))
 const Terms = lazy(() => import('@/pages/info/Terms'))
+const DeleteAccount = lazy(() => import('@/pages/info/DeleteAccount'))
 const Careers = lazy(() => import('@/pages/info/Careers'))
 
 // Auth pages
@@ -83,6 +84,7 @@ const router = createBrowserRouter([
       { path: '/faq', element: withSuspense(<FAQ />) },
       { path: '/privacy', element: withSuspense(<Privacy />) },
       { path: '/terms', element: withSuspense(<Terms />) },
+      { path: '/delete-account', element: withSuspense(<DeleteAccount />) },
       { path: '/careers', element: withSuspense(<Careers />) },
     ],
   },

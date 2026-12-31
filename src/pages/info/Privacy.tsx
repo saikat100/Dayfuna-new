@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { InfoPage } from '@/components/common/InfoPage'
 
 export default function Privacy() {
@@ -20,6 +21,7 @@ export default function Privacy() {
         <li>Messages and documents you send to a host or agency through a booking.</li>
         <li>Reviews you write and replies hosts post.</li>
         <li>Technical data needed to run the site, such as sign-in tokens kept in your browser storage.</li>
+        <li>On the mobile apps (iOS and Android): sign-in tokens are kept in the device&rsquo;s secure storage (iOS Keychain, Android Keystore-backed storage). Favourites and your appearance choice stay on your device. The apps do not use analytics, advertising or tracking SDKs and do not collect your location.</li>
       </ul>
 
       <h2>How we use it</h2>
@@ -38,13 +40,26 @@ export default function Privacy() {
         Reviews, listings and host profiles are public. Our administrators can access account and booking data
         to operate the platform. We do not sell your personal information.
       </p>
-
-      <h2>Retention and your choices</h2>
       <p>
-        We keep account and booking records while your account is active and as needed to run the service and
-        meet our obligations. You can update your profile details in your dashboard. To ask for a copy of your
-        data, a correction or deletion of your account, email{' '}
-        <a href="mailto:support@dayfuna.com">support@dayfuna.com</a>.
+        We use service providers to run Dayfuna. Images you upload (listing photos and profile photos) are
+        stored by ImgBB, and emails such as password resets are sent through an email delivery service. They
+        process this data on our behalf and not for their own purposes.
+      </p>
+
+      <h2>Retention, deletion and your choices</h2>
+      <p>
+        You can update your profile in your dashboard or the app. You can delete your account in the app
+        (Account, then Delete account) or by following the steps on our{' '}
+        <Link to="/delete-account">delete account page</Link>. Deletion removes your name, email, password,
+        phone number, profile photo and device tokens and unlinks the documents you attached to bookings (the
+        files themselves are held by our storage provider, so links already shared may keep working). We keep
+        booking, payment and commission records, reviews and chat messages without your personal details, for
+        the other party and for accounting and legal obligations, for as long as those obligations require. We
+        cannot delete an account while it has active bookings. To ask for a copy of your data or a correction,
+        email <a href="mailto:support@dayfuna.com">support@dayfuna.com</a>.
+      </p>
+      <p>
+        Our servers record the IP address of requests to keep the service secure and to apply rate limits.
       </p>
 
       <h2>Security</h2>

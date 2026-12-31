@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { InfoPage } from '@/components/common/InfoPage'
 
 export default function Terms() {
@@ -24,6 +25,7 @@ export default function Terms() {
         <li>Give accurate information and keep your password secure.</li>
         <li>You are responsible for activity under your account.</li>
         <li>We may suspend or remove accounts that break these terms or put others at risk.</li>
+        <li>You can delete your account in the app (Account, then Delete account) or by following the steps on the <Link to="/delete-account">delete account page</Link>.</li>
       </ul>
 
       <h2>Guests</h2>
@@ -46,6 +48,19 @@ export default function Terms() {
         for the purpose of running the marketplace. Reviews must reflect a real booking and must not be abusive
         or misleading. We may remove content that breaks these terms.
       </p>
+
+      <h2>Content and conduct</h2>
+      <p>
+        Listings, photos, reviews, messages and documents on Dayfuna are posted by users. You must not post
+        content that is illegal, abusive, harassing, hateful, sexually explicit, violent, misleading or spam, or
+        that you do not have the right to share. Do not use messages to ask for payment outside the arrangements
+        shown in a booking, or to collect other people&rsquo;s personal information.
+      </p>
+      <ul>
+        <li>You can report a message, review, listing or user from inside the Dayfuna app, and block a user so they can no longer message you.</li>
+        <li>We may remove content and suspend or close accounts that break these terms, with or without notice where there is a risk to others.</li>
+        <li>To report something outside the app, email <a href="mailto:support@dayfuna.com">support@dayfuna.com</a>. Reports are reviewed by the Dayfuna team.</li>
+      </ul>
 
       <h2>Acceptable use</h2>
       <p>

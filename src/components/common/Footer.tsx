@@ -19,6 +19,7 @@ const supportLinks = [
 const legalLinks = [
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms of Service', href: '/terms' },
+  { label: 'Delete account', href: '/delete-account' },
 ]
 
 export default function Footer() {
